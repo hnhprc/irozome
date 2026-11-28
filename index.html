@@ -268,7 +268,7 @@ nav .link{font-family:"Andale Mono",monospace}
 #profile h2,#worlds h2,.about-content h2{color:#ff66e6}
 .about-content p{color:var(--text-body)}
 #profile h2,#worlds h2{font-size:18px}
-#search{font-family:"Helvetica Neue",Arial,sans-serif}
+#search{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px}
 :root{--landing-color:#ff66e6}
 
 /* EDIT APPEARANCE: fonts, sizes, colors. Existing detailed --text-* presets above remain active. */
@@ -332,7 +332,15 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-chip{width:60px;height:40px;display:inline-block;vertical-align:middle;margin-right:12px;background:var(--swatch)}
 #studio input[type=color]{height:44px;padding:3px;max-width:140px}
 #studio .sx-pair{display:flex;gap:18px;flex-wrap:wrap}
+#studio[data-page="zine"] .sx-panel>p,#studio[data-page="zine"] #sx-matches{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:#ff66e6}
+#studio[data-page="canvas"] h1,#studio[data-page="canvas"] .sx-panel h2,#studio[data-page="canvas"] .form-label,#studio[data-page="canvas"] .sx-notice{font-family:"Helvetica Neue",Arial,sans-serif}
+#studio .sx-canvas-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.9fr);gap:32px;align-items:start;margin:20px 0}
+#studio .sx-canvas-side{min-width:0}
+#studio #sx-rooms{max-width:180px;padding:7px;font-size:10px}
+#studio #sx-join-code{width:180px!important;padding:7px;font-size:10px}
+#studio .sx-theme-panel{border-top:1px solid var(--studio-rule);padding-top:18px}
 @media(max-width:800px){#studio .sx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#studio .sx-columns{grid-template-columns:1fr}}
+@media(max-width:800px){#studio .sx-canvas-layout{grid-template-columns:1fr}}
 @media(max-width:450px){#studio .sx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#studio .sx-card h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){#studio .sx-paint{transform:none!important;transition:none}}
 
@@ -341,7 +349,7 @@ nav .link{font-family:"Andale Mono",monospace}
 <button class="brand" id="brand" aria-label="irozo.me home" style="color:var(--text-body);font-family:var(--font-body)">
 <canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><canvas class="graphic-logo" width="48" height="64" aria-hidden="true"></canvas></button>
 <nav>
-<button class="link active" id="home" style="color:var(--text-body);font-family:'Andale Mono',monospace">my colors</button>
+<button class="link active" id="home" style="color:var(--text-body);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-body);font-family:'Andale Mono',monospace">little worlds</button>
 </nav><button class="link" id="aboutNav" style="color:#ff0019;font-family:'Andale Mono',monospace">about</button>
 </header>
@@ -494,9 +502,9 @@ function renderAbout(){
    Database names and RPC arguments must match features.sql.
    ================================================================ */
 const STUDIO_COPY = {
- zineNav:'my month', canvasNav:'our month', mailNav:'postcards',
- zineTitle:'My colors, collected.', zineIntro:'A month or a year, one shade at a time.',
- canvasTitle:'Our month.', canvasIntro:'Choose a theme. Invite your people. Add one color each.',
+ zineNav:'my month', canvasNav:'palette', mailNav:'postcards',
+ zineTitle:'iroiro', zineIntro:'',
+ canvasTitle:'palette', canvasIntro:'Choose a theme. Invite your people. Add one color each.',
  mailTitle:'Color mail.', mailIntro:'A color, a picture, a few words.',
  postcardTitle:'Wish you were here.', matchTitle:'Same shade, different day',
  emptyZine:'No memories for this period yet.', emptyCanvas:'Add the first color to this canvas.',
@@ -521,12 +529,12 @@ for(const id of ['home','brand','worldNav','aboutNav','browse'])$(id).addEventLi
 function sxError(e){const m=String(e.message||e);const text=/schema cache|does not exist|PGRST202|PGRST205/.test(m)?STUDIO_COPY.setup:m;if($('sx-error'))$('sx-error').textContent=text;else notice(text)}
 function sxAction(fn){return async e=>{const b=e?.currentTarget;if(b)b.disabled=true;try{if(!user)throw Error(STUDIO_COPY.signIn);await fn(e)}catch(err){sxError(err)}finally{if(b)b.disabled=false}}}
 function sxButton(id,fn){$(id).onclick=sxAction(fn)}
-function sxBase(title,intro){studio.innerHTML=`<h1>${esc(title)}</h1><p>${esc(intro)}</p><p id="sx-error" class="sx-error" role="alert"></p><div id="sx-content"></div>`}
+function sxBase(title,intro){studio.innerHTML=`<h1>${esc(title)}</h1>${intro?`<p>${esc(intro)}</p>`:''}<p id="sx-error" class="sx-error" role="alert"></p><div id="sx-content"></div>`}
 async function studioOpen(page){
  if(!user){notice(STUDIO_COPY.signIn);return login()}
  const token=++studioState.token;studioState.page=page;current=null;++generation;
  for(const id of ['profile','worlds','landing','about'])$(id).hidden=true;
- studio.hidden=false;sxBase(STUDIO_COPY[page+'Title'],STUDIO_COPY[page+'Intro']);
+ studio.hidden=false;studio.dataset.page=page;sxBase(STUDIO_COPY[page+'Title'],STUDIO_COPY[page+'Intro']);
  $('sx-content').textContent='Loading…';
  try{if(page==='zine')await sxZine(token);if(page==='canvas')await sxCanvases(token);if(page==='mail')await sxMailbox(token)}catch(e){if(token===studioState.token){$('sx-content').textContent='';sxError(e)}}
 }
@@ -538,25 +546,25 @@ function sxProfile(id){return profiles.find(p=>p.id===id)||{name:'Profile',locat
 async function sxZine(token){
  const [rows,months]=await Promise.all([sxAll('iro_entries',q=>q.eq('owner',user.id).order('date').order('id')),query(db.from('iro_months').select('*').eq('owner',user.id))]);
  if(token!==studioState.token)return;studioState.zine=rows;studioState.months=months;
- $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" style="width:auto" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" style="width:auto" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download zine (SVG)</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Color of the month</h2><p>Choose your own shade and a short note for the selected month.</p><form id="sx-month-form">${field('Your color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('A note for this edition','sx-month-note')}<button class="sx-btn">Save month</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Looking for colors among your friends…</div></div></div>`;
+ $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" style="width:auto" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" style="width:auto" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download zine (PNG)</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Color of the month</h2><p>Choose your own shade and a short note for the selected month.</p><form id="sx-month-form">${field('Your color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('A note for this edition','sx-month-note')}<button class="sx-btn">Save month</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Looking for colors among your friends…</div></div></div>`;
  $('sx-month-note').maxLength=160;
  function draw(){sxDrawZine();const m=studioState.months.find(m=>m.month===studioState.date);$('sx-month-color').value=m?.color||STUDIO_SETTINGS.defaultColor;$('sx-month-note').value=m?.note||''}
  $('sx-month-view').onclick=()=>{studioState.year=false;draw()};$('sx-year-view').onclick=()=>{studioState.year=true;draw()};$('sx-date').onchange=()=>{if($('sx-date').value){studioState.date=$('sx-date').value;draw()}};$('sx-sort').onchange=sxDrawZine;
  $('sx-month-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const row={owner:user.id,month:studioState.date,color:$('sx-month-color').value,note:$('sx-month-note').value};await query(db.from('iro_months').upsert(row));studioState.months=studioState.months.filter(m=>m.month!==row.month).concat(row);if(token===studioState.token){sxDrawZine();$('sx-zine-detail').textContent='Month saved.'}}catch(e){sxError(e)}finally{b.disabled=false}};
- $('sx-export').onclick=sxExport;draw();sxMatches(token).catch(sxError);
+ $('sx-export').onclick=sxAction(sxExport);draw();sxMatches(token).catch(sxError);
 }
 function sxZineItems(){const prefix=studioState.year?studioState.date.slice(0,4):studioState.date;
  if(!studioState.year)return studioState.zine.filter(e=>e.date.startsWith(prefix)).map(e=>({color:e.color,label:e.date+' / '+e.title,detail:`${e.title} · ${e.date} · Entry ${e.number}`}));
  return Array.from({length:12},(_,i)=>{const month=prefix+'-'+String(i+1).padStart(2,'0'),m=studioState.months.find(m=>m.month===month);return {color:m?.color||null,label:month,detail:m?m.note||'Your chosen monthly color':'No monthly color chosen yet.'}});
 }
-function sxDrawZine(){let items=sxZineItems();if($('sx-sort').value==='color')items.sort((a,b)=>sxHue(a.color)-sxHue(b.color));$('sx-zine-grid').replaceChildren();$('sx-zine-period').textContent=studioState.year?studioState.date.slice(0,4):studioState.date;for(const e of items){const b=sxTile(e.color||'transparent',e.label,()=>{$('sx-zine-detail').textContent=e.detail});if(!e.color)b.firstChild.style.border='1px dashed currentColor';$('sx-zine-grid').append(b)}$('sx-zine-detail').textContent=items.length?'Select a shade to see its title.':STUDIO_COPY.emptyZine;for(const [id,active]of[['sx-month-view',!studioState.year],['sx-year-view',studioState.year]])$(id).setAttribute('aria-pressed',active)}
+function sxDrawZine(){let items=sxZineItems();if($('sx-sort').value==='color')items.sort((a,b)=>sxHue(a.color)-sxHue(b.color));$('sx-zine-grid').replaceChildren();$('sx-zine-period').textContent=studioState.year?studioState.date.slice(0,4):studioState.date;for(const e of items){const b=sxTile(e.color||'transparent',e.label,()=>{$('sx-zine-detail').textContent=e.detail});if(!e.color)b.firstChild.style.border='1px dashed currentColor';$('sx-zine-grid').append(b)}$('sx-zine-detail').textContent=items.length?'Click to see title.':STUDIO_COPY.emptyZine;for(const [id,active]of[['sx-month-view',!studioState.year],['sx-year-view',studioState.year]])$(id).setAttribute('aria-pressed',active)}
 function sxHue(hex){if(!hex)return 999;const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return 0;return ((max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360}
 async function sxMatches(token){const f=await query(db.from('iro_friends').select('*').eq('accepted',true));const ids=f.map(r=>r.sender===user.id?r.recipient:r.sender);if(!ids.length){if(token===studioState.token)$('sx-matches').textContent='Add friends to discover similar shades.';return}const shades=await query(db.from('iro_shades').select('*').in('owner',ids).order('date',{ascending:false}).limit(500));if(token!==studioState.token)return;let best=null;const rgb=h=>h.slice(1).match(/../g).map(x=>parseInt(x,16));for(const a of studioState.zine.slice(-300)){for(const b of shades){const x=rgb(a.color),y=rgb(b.color),d=Math.hypot(...x.map((v,i)=>v-y[i]));if(!best||d<best.d)best={a,b,d}}}const box=$('sx-matches');box.textContent='';if(!best||best.d>STUDIO_SETTINGS.matchDistance){box.textContent='No close color matches among recent memories yet.';return}box.className='sx-pair';for(const [e,name]of[[best.a,'You'],[best.b,formatName(sxProfile(best.b.owner).name)]])box.append(sxTile(e.color,`${name} / ${e.date}`,()=>{$('sx-zine-detail').textContent=e.title+' · '+e.date}));}
-function sxExport(){const items=sxZineItems(),cols=6,w=1000,rows=Math.ceil(items.length/cols),h=Math.max(400,180+rows*125);let xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="white"/><text x="35" y="65" font-family="Helvetica,Arial,sans-serif" font-size="35" fill="#555">${esc(formatName(sxProfile(user.id).name))} / ${esc(studioState.year?studioState.date.slice(0,4):studioState.date)}</text>`;items.forEach((e,i)=>{let x=35+(i%cols)*155,y=110+Math.floor(i/cols)*125;xml+=`<rect x="${x}" y="${y}" width="135" height="75" fill="${e.color||'none'}" stroke="#999" stroke-width=".3"/><text x="${x}" y="${y+94}" font-family="monospace" font-size="8" fill="#555">${esc(e.label.slice(0,27))}</text>`});xml+='</svg>';const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='irozome-'+studioState.date+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function sxExport(){const items=sxZineItems(),cols=6,w=1000,rows=Math.ceil(items.length/cols),h=Math.max(400,180+rows*125),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create the PNG export.');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#555';ctx.font='35px Helvetica, Arial, sans-serif';ctx.fillText(`${formatName(sxProfile(user.id).name)} / ${studioState.year?studioState.date.slice(0,4):studioState.date}`,35,65);items.forEach((e,i)=>{const x=35+(i%cols)*155,y=110+Math.floor(i/cols)*125;ctx.fillStyle=e.color||'#fff';ctx.fillRect(x,y,135,75);ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.strokeRect(x,y,135,75);ctx.fillStyle='#555';ctx.font='8px monospace';ctx.fillText(e.label.slice(0,27),x,y+94)});const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='irozome-'+studioState.date+'.png';a.click()}
 
 /* OUR MONTH: proposals are visible to signed-in users; canvases require a code. */
 async function sxCanvases(token){const [rooms,themes]=await Promise.all([query(db.from('iro_canvases').select('*').order('created_at',{ascending:false})),query(db.from('iro_themes').select('*').order('created_at',{ascending:false}).limit(100))]);if(token!==studioState.token)return;
- $('sx-content').innerHTML=`<div class="sx-tools"><select id="sx-rooms" class="field" style="width:auto" aria-label="Your canvases"><option value="">Choose a canvas</option>${rooms.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><button class="sx-btn" id="sx-canvas-refresh">Refresh</button></div><div class="sx-tools"><input id="sx-join-code" class="field" style="width:220px" placeholder="Enter join code" aria-label="Join code" maxlength="10"><button class="sx-btn" id="sx-join">Join canvas</button></div><p class="sx-notice">Anyone you give the code to can join after signing in. Your memory stories are not included.</p><div id="sx-room"></div><div class="sx-columns"><div class="sx-panel"><h2>Propose a theme</h2><form id="sx-propose">${field('Theme name','sx-theme-name')}${area('A short prompt','sx-theme-prompt')}<p class="sx-notice">Theme proposals are visible to signed-in users. Canvas colors are visible to its members.</p><button class="sx-btn">Add proposal</button></form></div><div class="sx-panel"><h2>Theme proposals</h2><div id="sx-theme-list" class="sx-list"></div></div></div>`;
+ $('sx-content').innerHTML=`<div class="sx-canvas-layout"><div class="sx-canvas-side"><div class="sx-tools"><select id="sx-rooms" class="field" style="width:auto" aria-label="Your canvases"><option value="">Choose a canvas</option>${rooms.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><button class="sx-btn" id="sx-canvas-refresh">Refresh</button></div><div class="sx-tools"><input id="sx-join-code" class="field" style="width:180px" placeholder="Enter join code" aria-label="Join code" maxlength="10"><button class="sx-btn" id="sx-join">Join canvas</button></div><p class="sx-notice">Anyone you give the code to can join after signing in. Your memory stories are not included.</p><div id="sx-room"></div></div><aside class="sx-canvas-side"><div class="sx-theme-panel"><h2>Propose a theme</h2><form id="sx-propose">${field('Theme name','sx-theme-name')}${area('A short prompt','sx-theme-prompt')}<p class="sx-notice">Theme proposals are visible to signed-in users. Canvas colors are visible to its members.</p><button class="sx-btn">Add proposal</button></form></div><div class="sx-theme-panel"><h2>Theme proposals</h2><div id="sx-theme-list" class="sx-list"></div></div></aside></div>`;
  $('sx-theme-name').required=true;$('sx-theme-name').maxLength=80;$('sx-theme-prompt').maxLength=240;
  $('sx-rooms').onchange=sxAction(async()=>{studioState.canvas=$('sx-rooms').value;await sxRoom(rooms.find(r=>r.id===studioState.canvas),token)});
  sxButton('sx-canvas-refresh',()=>studioOpen('canvas'));
@@ -568,8 +576,9 @@ async function sxCanvases(token){const [rooms,themes]=await Promise.all([query(d
 }
 let sxRoomToken=0;
 async function sxRoom(room,token){const request=++sxRoomToken;if(!room){$('sx-room').replaceChildren();return}const members=await query(db.from('iro_canvas_members').select('*').eq('canvas',room.id).order('joined_at'));if(token!==studioState.token||request!==sxRoomToken)return;const own=members.find(m=>m.person===user.id);
- $('sx-room').innerHTML=`<h2>${esc(room.title)}</h2><p>${esc(room.prompt)}</p><div class="sx-tools"><span class="sx-title">JOIN CODE / ${esc(room.code)}</span><button class="sx-btn" id="sx-copy-code">Copy code</button></div><div id="sx-member-grid" class="sx-grid"></div><p id="sx-member-detail" class="sx-notice" aria-live="polite">${members.some(m=>m.color)?'Select a color to read its note.':esc(STUDIO_COPY.emptyCanvas)}</p><form id="sx-contribute" class="sx-panel">${field('Your color','sx-canvas-color',own?.color||STUDIO_SETTINGS.defaultColor,'color')}${field('A small note','sx-canvas-note',own?.note||'')}<button class="sx-btn">Save my color</button></form>`;
+ $('sx-room').innerHTML=`<h2>${esc(room.title)}</h2><p>${esc(room.prompt)}</p><div class="sx-tools"><span class="sx-title">JOIN CODE / ${esc(room.code)}</span><button class="sx-btn" id="sx-copy-code">Copy code</button>${room.owner===user.id?'<button class="sx-btn danger" id="sx-delete-canvas">Delete canvas</button>':''}</div><div id="sx-member-grid" class="sx-grid"></div><p id="sx-member-detail" class="sx-notice" aria-live="polite">${members.some(m=>m.color)?'Select a color to read its note.':esc(STUDIO_COPY.emptyCanvas)}</p><form id="sx-contribute" class="sx-panel">${field('Your color','sx-canvas-color',own?.color||STUDIO_SETTINGS.defaultColor,'color')}${field('A small note','sx-canvas-note',own?.note||'')}<button class="sx-btn">Save my color</button></form>`;
  $('sx-canvas-note').maxLength=160;
+ if(room.owner===user.id)sxButton('sx-delete-canvas',async()=>{if(!confirm('Delete this canvas and its colors? This cannot be undone.'))return;await query(db.from('iro_canvases').delete().eq('id',room.id).eq('owner',user.id));studioState.canvas=null;await studioOpen('canvas')});
  sxButton('sx-copy-code',async()=>{try{await navigator.clipboard.writeText(room.code);$('sx-copy-code').textContent='Copied'}catch(e){$('sx-member-detail').textContent='Copy this code: '+room.code}});
  for(const m of members.filter(m=>m.color)){const p=sxProfile(m.person);$('sx-member-grid').append(sxTile(m.color,formatName(p.name)+' / '+formatLocation(p.location),()=>{$('sx-member-detail').textContent=formatName(p.name)+': '+(m.note||'A color for this theme.')}))}
  const grid=$('sx-member-grid');grid.onpointermove=e=>{if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const tile of grid.children){const r=tile.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy),a=Math.max(0,1-d/STUDIO_SETTINGS.cursorRadius)*STUDIO_SETTINGS.cursorMovement;tile.firstChild.style.transform=`translate(${dx/Math.max(d,1)*a}px,${dy/Math.max(d,1)*a}px)`}};grid.onpointerleave=()=>{for(const tile of grid.children)tile.firstChild.style.transform=''};
