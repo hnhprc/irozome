@@ -62,6 +62,14 @@ const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 
     ]
   ],
   "steps"
+],[
+    "More ways to keep color",
+    [
+      ["My month","Collect a personal color zine from your memories."],
+      ["Palette","Build a shared color canvas with people you invite."],
+      ["Color mail","Send a colorful postcard to a friend."]
+    ],
+    "features"
 ]];
 </script>
 <style>
@@ -332,13 +340,15 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-chip{width:60px;height:40px;display:inline-block;vertical-align:middle;margin-right:12px;background:var(--swatch)}
 #studio input[type=color]{height:44px;padding:3px;max-width:140px}
 #studio .sx-pair{display:flex;gap:18px;flex-wrap:wrap}
+#studio h1{color:var(--text-neutral)}
 #studio[data-page="zine"] .sx-panel>p,#studio[data-page="zine"] #sx-matches{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:#ff66e6}
 #studio[data-page="canvas"] h1,#studio[data-page="canvas"] .sx-panel h2,#studio[data-page="canvas"] .form-label,#studio[data-page="canvas"] .sx-notice{font-family:"Helvetica Neue",Arial,sans-serif}
 #studio .sx-canvas-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.9fr);gap:32px;align-items:start;margin:20px 0}
 #studio .sx-canvas-side{min-width:0}
-#studio #sx-rooms{max-width:180px;padding:7px;font-size:10px}
+#studio #sx-rooms{max-width:180px;padding:7px 22px 7px 7px;font-size:10px}
 #studio #sx-join-code{width:180px!important;padding:7px;font-size:10px}
 #studio .sx-theme-panel{border-top:1px solid var(--studio-rule);padding-top:18px}
+#studio .sx-theme-panel+.sx-theme-panel{margin-top:24px}
 @media(max-width:800px){#studio .sx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#studio .sx-columns{grid-template-columns:1fr}}
 @media(max-width:800px){#studio .sx-canvas-layout{grid-template-columns:1fr}}
 @media(max-width:450px){#studio .sx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#studio .sx-card h2{font-size:34px}}
@@ -468,7 +478,8 @@ function renderAbout(){
   const title='<h2>'+esc(heading)+'</h2>';
   if(!Array.isArray(content))return title+'<p>'+esc(content)+'</p>';
   const tag=kind==='steps'?'ol':'ul';
-  return title+'<'+tag+' class="'+(kind==='steps'?'about-steps':'about-stars')+'">'+content.map(([label,text],i)=>
+  const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
+  return title+'<'+tag+' class="'+listClass+'">'+content.map(([label,text],i)=>
    '<li>'+(kind==='stars'?'<span class="about-bullet" aria-hidden="true">'+stars[i%stars.length]+'</span>':'')+
    '<span><strong>'+esc(label)+'</strong>'+ (kind==='stars'?' ('+esc(text)+')':'. '+esc(text))+'</span></li>'
   ).join('')+'</'+tag+'>';
@@ -505,7 +516,7 @@ const STUDIO_COPY = {
  zineNav:'my month', canvasNav:'palette', mailNav:'postcards',
  zineTitle:'iroiro', zineIntro:'',
  canvasTitle:'palette', canvasIntro:'Choose a theme. Invite your people. Add one color each.',
- mailTitle:'Color mail.', mailIntro:'A color, a picture, a few words.',
+ mailTitle:'Color mail', mailIntro:'A color, a picture, a few words.',
  postcardTitle:'Wish you were here.', matchTitle:'Same shade, different day',
  emptyZine:'No memories for this period yet.', emptyCanvas:'Add the first color to this canvas.',
  emptyMail:'No postcards yet. Send a little color to a friend.',
