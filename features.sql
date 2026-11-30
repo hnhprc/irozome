@@ -1,4 +1,57 @@
 -- Apply in Supabase SQL Editor to enable owner and proposer canvas deletion.
+alter table public.iro_canvases
+  add column if not exists theme_id uuid references public.iro_themes(id) on delete set null;
+
+with unique_theme_matches as (
+  select c.id, (array_agg(t.id))[1] as theme_id
+  from public.iro_canvases c
+  join public.iro_themes t
+    on t.title = c.title
+   and t.prompt = c.prompt
+  where c.theme_id is null
+  group by c.id
+  having count(*) = 1
+)
+update public.iro_canvases c
+set theme_id = matches.theme_id
+from unique_theme_matches matches
+where c.id = matches.id;
+
+create or replace function public.iro_create_canvas(theme_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  t public.iro_themes;
+  c uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.';
+  end if;
+
+  select * into t
+  from public.iro_themes
+  where id = theme_id;
+
+  if not found then
+    raise exception 'Theme no longer exists.';
+  end if;
+
+  insert into public.iro_canvases(owner, title, prompt, theme_id)
+  values(auth.uid(), t.title, t.prompt, theme_id)
+  returning id into c;
+
+  insert into public.iro_canvas_members(canvas, person)
+  values(c, auth.uid());
+
+  return c;
+end;
+$$;
+
+grant execute on function public.iro_create_canvas(uuid) to authenticated;
+
 create or replace function public.iro_delete_canvas(canvas_id uuid)
 returns void
 language plpgsql
@@ -42,6 +95,11 @@ begin
       select 1
       from public.iro_canvases c
       where c.theme_id = t.id
+         or (
+           c.theme_id is null
+           and c.title = t.title
+           and c.prompt = t.prompt
+         )
     );
 
   if not found then
@@ -53,3 +111,5 @@ $$;
 
 revoke all on function public.iro_delete_theme_proposal(uuid) from public;
 grant execute on function public.iro_delete_theme_proposal(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
