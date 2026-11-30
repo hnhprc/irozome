@@ -16,7 +16,7 @@ Page colors: edit --bg, --ink, --pink, and --green below.
 /* EDIT SETTINGS HERE. Never put secret/service_role keys in this file. */
 const CONFIG={url:'https://npmntqmjmfubugotlsha.supabase.co',key:'sb_publishable_GUBCpVRuA0RCYpqwa5M7TQ_Ibi3Qvri',siteURL:'https://hnhprc.github.io/irozome/',starMinSeconds:4,starMaxSeconds:12,refreshSeconds:30,maxUploadMB:8,fontPreview:false};
 // EDIT COPY below and in HTML markup. CSS presets are near the top of index.html.
-const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome also takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.','mark'],[
+const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome also takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. Where 3 and C represents "third culture." The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.','mark'],[
   "What is shared",
   [
     [
@@ -584,7 +584,7 @@ const STUDIO_COPY = {
  mailTitle:'color mail', mailIntro:'A color, a picture, a few words.',
  postcardTitle:'Wish you were here.', matchTitle:'Same shade, different day',
  emptyZine:'No memories for this period yet.', emptyCanvas:'Add the first color to this canvas.',
- emptyMail:'No postcards yet. Send a little color to a friend.',
+ emptyMail:'No postcards yet. Send a color to a friend.',
  signIn:'Sign in to use your zine, shared canvases and color mail.',
  setup:'These features need the accompanying features.sql update in Supabase first.'
 };
@@ -622,7 +622,7 @@ function sxProfile(id){return profiles.find(p=>p.id===id)||{name:'Profile',locat
 async function sxZine(token){
  const [rows,months]=await Promise.all([sxAll('iro_entries',q=>q.eq('owner',user.id).order('date').order('id')),query(db.from('iro_months').select('*').eq('owner',user.id))]);
  if(token!==studioState.token)return;studioState.zine=rows;studioState.months=months;
- $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download zine (SVG)</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Color of the month</h2><p>Choose your own shade and a short note for the selected month.</p><form id="sx-month-form">${field('Your color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('A note for this edition','sx-month-note')}<button class="sx-btn">Save month</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Looking for colors among your friends…</div></div></div>`;
+ $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download zine (SVG)</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Color of the month</h2><p>Choose your monthly shade and add a short note.</p><form id="sx-month-form">${field('Your color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('A note for this edition','sx-month-note')}<button class="sx-btn">Save month</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Looking for colors among your friends…</div></div></div>`;
  $('sx-month-note').maxLength=160;
  function draw(){sxDrawZine();const m=studioState.months.find(m=>m.month===studioState.date);$('sx-month-color').value=m?.color||STUDIO_SETTINGS.defaultColor;$('sx-month-note').value=m?.note||''}
  $('sx-month-view').onclick=()=>{studioState.year=false;draw()};$('sx-year-view').onclick=()=>{studioState.year=true;draw()};$('sx-date').onchange=()=>{if($('sx-date').value){studioState.date=$('sx-date').value;draw()}};$('sx-sort').onchange=sxDrawZine;
