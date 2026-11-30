@@ -16,7 +16,7 @@ Page colors: edit --bg, --ink, --pink, and --green below.
 /* EDIT SETTINGS HERE. Never put secret/service_role keys in this file. */
 const CONFIG={url:'https://npmntqmjmfubugotlsha.supabase.co',key:'sb_publishable_GUBCpVRuA0RCYpqwa5M7TQ_Ibi3Qvri',siteURL:'https://hnhprc.github.io/irozome/',starMinSeconds:4,starMaxSeconds:12,refreshSeconds:30,maxUploadMB:8,fontPreview:false};
 // EDIT COPY below and in HTML markup. CSS presets are near the top of index.html.
-const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome also takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. Where 3 and C represents "third culture." The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.','mark'],[
+const ABOUT=[['IROZOME','A personal color archive.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. Where 3 and C represents third culture. The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.','mark'],[
   "What is shared",
   [
     [
@@ -42,11 +42,11 @@ const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 
   [
     [
       "Create your space",
-      "Enter your email and open the link we send you. Use the same email on your phone or computer to access your memories."
+      "Enter your email and open the sent link. Use the same email on your phone or computer to access your memories."
     ],
     [
       "Set up your profile",
-      "Add your name, a short bio, your location, and a color. You can also pick one of your uploaded photos to show on your profile."
+      "Add your name, a short bio, your location, and a color. You can also display one of your uploaded photos on your profile."
     ],
     [
       "Add a memory",
@@ -54,7 +54,7 @@ const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 
     ],
     [
       "Look back",
-      "Your colors build up into a grid. Choose a month and click a shade to revisit what you saved."
+      "Your colors build up into a grid. Choose a month and click a shade to revisit your memory."
     ],
     [
       "Find your friends",
@@ -580,7 +580,7 @@ function renderAbout(){
 const STUDIO_COPY = {
  zineNav:'iroiro', canvasNav:'palette', mailNav:'postcards',
  zineTitle:'iroiro', zineIntro:'Zine of colors',
- canvasTitle:'palette', canvasIntro:'Choose a theme. Invite your people. Add one color each.',
+ canvasTitle:'palette', canvasIntro:'Choose a theme. Invite your people. Add a color.',
  mailTitle:'color mail', mailIntro:'A color, a picture, a few words.',
  postcardTitle:'Wish you were here.', matchTitle:'Same shade, different day',
  emptyZine:'No memories for this period yet.', emptyCanvas:'Add the first color to this canvas.',
@@ -647,7 +647,7 @@ function sxExport(){
 
 /* OUR MONTH: proposals are visible to signed-in users; canvases require a code. */
 async function sxCanvases(token){const [rooms,themes]=await Promise.all([query(db.from('iro_canvases').select('*').order('created_at',{ascending:false})),query(db.from('iro_themes').select('*').order('created_at',{ascending:false}).limit(100))]);if(token!==studioState.token)return;
- $('sx-content').innerHTML=`<div class="sx-canvas-layout"><div class="sx-canvas-side"><div class="sx-tools"><select id="sx-rooms" class="field" style="width:auto" aria-label="Your canvases"><option value="">Choose a canvas</option>${rooms.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><button class="sx-btn" id="sx-canvas-refresh">Refresh</button></div><div class="sx-tools"><input id="sx-join-code" class="field" style="width:180px" placeholder="Enter join code" aria-label="Join code" maxlength="10"><button class="sx-btn" id="sx-join">Join canvas</button></div><p class="sx-notice">Anyone you give the code to can join after signing in. Your memory stories are not included.</p><div id="sx-room"></div></div><aside class="sx-canvas-side"><div class="sx-theme-panel"><h2>Propose a theme</h2><form id="sx-propose">${field('Theme name','sx-theme-name')}${area('A short prompt','sx-theme-prompt')}<p class="sx-notice">Theme proposals are visible to signed-in users. Canvas colors are visible to its members.</p><button class="sx-btn">Add proposal</button></form></div><div class="sx-theme-panel"><h2>Theme proposals</h2><div id="sx-theme-list" class="sx-list"></div></div></aside></div>`;
+ $('sx-content').innerHTML=`<div class="sx-canvas-layout"><div class="sx-canvas-side"><div class="sx-tools"><select id="sx-rooms" class="field" style="width:auto" aria-label="Your canvases"><option value="">Choose a canvas</option>${rooms.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><button class="sx-btn" id="sx-canvas-refresh">Refresh</button></div><div class="sx-tools"><input id="sx-join-code" class="field" style="width:180px" placeholder="Enter join code" aria-label="Join code" maxlength="10"><button class="sx-btn" id="sx-join">Join canvas</button></div><p class="sx-notice">Anyone you give the code to can join after signing in.</p><div id="sx-room"></div></div><aside class="sx-canvas-side"><div class="sx-theme-panel"><h2>Propose a theme</h2><form id="sx-propose">${field('Theme name','sx-theme-name')}${area('A short prompt','sx-theme-prompt')}<p class="sx-notice">Theme proposals are visible to signed-in users. Canvas colors are visible to its members.</p><button class="sx-btn">Add proposal</button></form></div><div class="sx-theme-panel"><h2>Theme proposals</h2><div id="sx-theme-list" class="sx-list"></div></div></aside></div>`;
  $('sx-theme-name').required=true;$('sx-theme-name').maxLength=80;$('sx-theme-prompt').maxLength=240;
  $('sx-rooms').onchange=sxAction(async()=>{studioState.canvas=$('sx-rooms').value;await sxRoom(rooms.find(r=>r.id===studioState.canvas),token)});
  sxButton('sx-canvas-refresh',()=>studioOpen('canvas'));
@@ -670,7 +670,7 @@ async function sxRoom(room,token){const request=++sxRoomToken;if(!room){$('sx-ro
 
 /* COLOR MAIL: sender + recipient only. Opening times are enforced in SQL. */
 async function sxMailbox(token){const mail=await query(db.rpc('iro_mailbox'));if(token!==studioState.token)return;studioState.mail=mail;
- $('sx-content').innerHTML='<div class="sx-tools"><button class="sx-btn" id="sx-compose">Write a postcard</button><button class="sx-btn" id="sx-mail-refresh">Refresh inbox</button></div><div id="sx-mail-work"></div><h2>Received & sent</h2><div id="sx-inbox"></div>';
+ $('sx-content').innerHTML='<div class="sx-tools"><button class="sx-btn" id="sx-compose">Write a postcard</button><button class="sx-btn" id="sx-mail-refresh">Refresh inbox</button></div><div id="sx-mail-work"></div><h2>Mailbox</h2><div id="sx-inbox"></div>';
  sxButton('sx-compose',()=>sxCompose());sxButton('sx-mail-refresh',()=>studioOpen('mail'));
  if(!mail.length)$('sx-inbox').textContent=STUDIO_COPY.emptyMail;
  for(const m of mail){const incoming=m.recipient===user.id,p=sxProfile(incoming?m.sender:m.recipient),row=document.createElement('div');row.className='sx-mail-row';const text=document.createElement('span');text.className='sx-notice';text.textContent=`${incoming?'From':'To'} ${formatName(p.name)} · ${new Date(m.created_at).toLocaleDateString()}${m.reply_to?' · reply':''}${m.locked?' · opens '+new Date(m.opens_at).toLocaleString():''}`;const b=document.createElement('button');b.className='sx-btn';b.textContent=m.locked?'Sealed':'Open';b.disabled=m.locked;b.onclick=sxAction(()=>sxReadMail(m.id));row.append(text,b);$('sx-inbox').append(row)}
