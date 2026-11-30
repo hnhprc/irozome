@@ -390,7 +390,9 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-card h2{font-family:var(--postcard-font)!important;font-size:var(--postcard-title-size);max-width:85%;line-height:1.05;margin:50px 0 35px}
 #studio .sx-card p{white-space:pre-wrap;line-height:1.7}
 #studio .sx-star{position:absolute;right:15px;top:35px;background:var(--postcard-star);width:70px;height:70px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);transform:rotate(13deg)}
-#studio .sx-card img{width:100%;max-height:300px;object-fit:cover;margin:30px 0 0}
+#studio .sx-card .sx-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0;z-index:0}
+#studio .sx-card>*:not(.sx-photo):not(.sx-star){position:relative;z-index:1}
+#studio .sx-card .sx-star{z-index:1}
 #studio .sx-list{display:flex;flex-direction:column;gap:12px;margin:20px 0}
 #studio .sx-proposal-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}
 #studio .sx-proposal-actions .sx-btn,#studio .sx-proposal-actions .link{margin:0}
@@ -684,7 +686,7 @@ async function sxMailbox(token){const mail=await query(db.rpc('iro_mailbox'));if
  for(const m of mail){const incoming=m.recipient===user.id,p=sxProfile(incoming?m.sender:m.recipient),row=document.createElement('div');row.className='sx-mail-row';const text=document.createElement('span');text.className='sx-notice';text.textContent=`${incoming?'From':'To'} ${formatName(p.name)} · ${new Date(m.created_at).toLocaleDateString()}${m.reply_to?' · reply':''}${m.locked?' · opens '+new Date(m.opens_at).toLocaleString():''}`;const b=document.createElement('button');b.className='sx-btn';b.textContent=m.locked?'Sealed':'Open';b.disabled=m.locked;b.onclick=sxAction(()=>sxReadMail(m.id));row.append(text,b);$('sx-inbox').append(row)}
 }
 function sxCard(container,card,back=false){container.replaceChildren();const paper=document.createElement('div');paper.className='sx-card';paper.style.background=card.color;const customText=getComputedStyle(document.documentElement).getPropertyValue('--text-postcard').trim();paper.style.color=customText&&customText!=='auto'&&CSS.supports('color',customText)?customText:sxContrast(card.color);const tag=document.createElement('div');tag.className='sx-title';tag.textContent='IROZOME / COLOR MAIL';paper.append(tag);
- if(!back){const star=document.createElement('span');star.className='sx-star';star.style.background=card.star_color;star.setAttribute('aria-hidden','true');paper.append(star);if(card.photo?.startsWith('data:image/jpeg;base64,')){const img=document.createElement('img');img.src=card.photo;img.alt='Postcard photograph';paper.append(img)}const title=document.createElement('h2');title.textContent=card.title;paper.append(title)}else{const text=document.createElement('p');text.textContent=card.message;paper.append(text)}
+ if(!back){const star=document.createElement('span');star.className='sx-star';star.style.background=card.star_color;star.setAttribute('aria-hidden','true');paper.append(star);if(card.photo?.startsWith('data:image/jpeg;base64,')){const img=document.createElement('img');img.className='sx-photo';img.src=card.photo;img.alt='Postcard photograph';paper.append(img)}const title=document.createElement('h2');title.textContent=card.title;paper.append(title)}else{const text=document.createElement('p');text.textContent=card.message;paper.append(text)}
  const foot=document.createElement('div');foot.className='sx-title';foot.textContent=`${card.color.toUpperCase()} / ${formatName(sxProfile(card.sender).name)} → ${formatName(sxProfile(card.recipient).name)}`;paper.append(foot);container.append(paper);
 }
 function sxContrast(hex){const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722>.179?'#222222':'#ffffff'}
