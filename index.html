@@ -16,7 +16,7 @@ Page colors: edit --bg, --ink, --pink, and --green below.
 /* EDIT SETTINGS HERE. Never put secret/service_role keys in this file. */
 const CONFIG={url:'https://npmntqmjmfubugotlsha.supabase.co',key:'sb_publishable_GUBCpVRuA0RCYpqwa5M7TQ_Ibi3Qvri',siteURL:'https://hnhprc.github.io/irozome/',starMinSeconds:4,starMaxSeconds:12,refreshSeconds:30,maxUploadMB:8,fontPreview:false};
 // EDIT COPY below and in HTML markup. CSS presets are near the top of index.html.
-const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome also takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.'],[
+const ABOUT=[['IROZOME','A personal archive of color.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome also takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, a ★, 3, and C. The overlapping lines reflect how different cultures and experiences shape who we are. The star is also a small reference to the moments you want to keep.','mark'],[
   "What is shared",
   [
     [
@@ -294,6 +294,7 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 .toggle button{border-radius:0;background:transparent!important;min-width:105px}
 .profile-color{display:inline-block;width:32px;height:32px;border-radius:50%;vertical-align:middle;margin-right:12px;background:var(--profile-color)}
 .subtitle{white-space:pre-line}.about-content{max-width:720px;line-height:1.8;color:var(--text-body);font-family:var(--font-body)}
+.about-mark{display:block;width:64px;height:64px;object-fit:contain;margin:12px auto 32px}
 .about-content h2{font-size:22px;margin-top:32px;color:var(--text-about-heading)}
 .about-content .graphic-logo{width:100px;height:135px}.about-content p{font-size:14px}
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}nav{flex-wrap:wrap}.brand{gap:0}.graphic-logo{width:48px;height:68px}}
@@ -539,7 +540,7 @@ function renderAbout(){
  const stars=['✦','✧','★','☆'];
  return ABOUT.map(([heading,content,kind])=>{
   const title='<h2>'+esc(heading)+'</h2>';
-  if(!Array.isArray(content))return title+'<p>'+esc(content)+'</p>';
+  if(!Array.isArray(content))return title+'<p>'+esc(content)+'</p>'+(kind==='mark'?'<img class="about-mark" src="favicon-previous.svg" alt="Previous Irozome favicon">':'');
   const tag=kind==='steps'?'ol':'ul';
   const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
   return title+'<'+tag+' class="'+listClass+'">'+content.map(([label,text],i)=>
