@@ -386,13 +386,19 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-columns{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:26px 0}
 #studio .sx-panel{border-top:1px solid var(--studio-rule);padding-top:18px;min-width:0}
 #studio .sx-notice{font-size:11px;line-height:1.7;white-space:pre-wrap;color:var(--text-studio-notice)}
-#studio .sx-card{position:relative;transform:rotate(var(--postcard-tilt));background:var(--postcard-default);color:var(--text-postcard-default);padding:25px;min-height:320px;margin:25px 10px;overflow-wrap:anywhere}
-#studio .sx-card h2{font-family:var(--postcard-font)!important;font-size:var(--postcard-title-size);max-width:85%;line-height:1.05;margin:50px 0 35px}
-#studio .sx-card p{white-space:pre-wrap;line-height:1.7}
+#studio .sx-card-scene{width:calc(100% - 20px);aspect-ratio:3.2;min-height:320px;max-height:500px;margin:25px 10px;perspective:1200px;transform:rotate(var(--postcard-tilt))}
+#studio .sx-card-flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1);transform:rotateX(var(--tilt-x,0deg)) rotateY(calc(var(--flip-angle,0deg) + var(--tilt-y,0deg)))}
+#studio .sx-card-flipper.is-flipped{--flip-angle:180deg}
+#studio .sx-card{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;padding:25px;overflow:hidden;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#studio .sx-card-front{transform:rotateY(0deg)}
+#studio .sx-card-back{transform:rotateY(180deg)}
+#studio .sx-card h2{font-family:var(--postcard-font)!important;font-size:var(--postcard-title-size);max-width:85%;line-height:1.05;margin:auto 0}
+#studio .sx-back-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0;margin:18px 0}
+#studio .sx-back-layout.has-photo{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+#studio .sx-card .sx-message{min-width:0;min-height:0;overflow:auto;white-space:pre-wrap;line-height:1.7;margin:0}
+#studio .sx-card .sx-photo{width:100%;height:100%;min-height:0;object-fit:cover;margin:0}
+#studio .sx-card-back .sx-title:last-child{margin-top:auto}
 #studio .sx-star{position:absolute;right:15px;top:35px;background:var(--postcard-star);width:70px;height:70px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);transform:rotate(13deg)}
-#studio .sx-card .sx-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0;z-index:0}
-#studio .sx-card>*:not(.sx-photo):not(.sx-star){position:relative;z-index:1}
-#studio .sx-card .sx-star{z-index:1}
 #studio .sx-list{display:flex;flex-direction:column;gap:12px;margin:20px 0}
 #studio .sx-proposal-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}
 #studio .sx-proposal-actions .sx-btn,#studio .sx-proposal-actions .link{margin:0}
@@ -421,8 +427,8 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-theme-panel+.sx-theme-panel{margin-top:24px}
 @media(max-width:800px){#studio .sx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#studio .sx-columns{grid-template-columns:1fr}}
 @media(max-width:800px){#studio .sx-canvas-layout{grid-template-columns:1fr}}
-@media(max-width:450px){#studio .sx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#studio .sx-card h2{font-size:34px}}
-@media(prefers-reduced-motion:reduce){#studio .sx-paint{transform:none!important;transition:none}}
+@media(max-width:450px){#studio .sx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#studio .sx-card h2{font-size:34px}#studio .sx-card{padding:18px}#studio .sx-back-layout{gap:12px}}
+@media(prefers-reduced-motion:reduce){#studio .sx-paint{transform:none!important;transition:none}#studio .sx-card-flipper{transition:none}}
 
 #studio[data-page="zine"] h1,#studio[data-page="canvas"] h1,#studio[data-page="mail"] h1{font-family:Helvetica,Arial,sans-serif!important;color:var(--text-studio-page-heading)!important}
 
@@ -685,9 +691,32 @@ async function sxMailbox(token){const mail=await query(db.rpc('iro_mailbox'));if
  if(!mail.length)$('sx-inbox').textContent=STUDIO_COPY.emptyMail;
  for(const m of mail){const incoming=m.recipient===user.id,p=sxProfile(incoming?m.sender:m.recipient),row=document.createElement('div');row.className='sx-mail-row';const text=document.createElement('span');text.className='sx-notice';text.textContent=`${incoming?'From':'To'} ${formatName(p.name)} · ${new Date(m.created_at).toLocaleDateString()}${m.reply_to?' · reply':''}${m.locked?' · opens '+new Date(m.opens_at).toLocaleString():''}`;const b=document.createElement('button');b.className='sx-btn';b.textContent=m.locked?'Sealed':'Open';b.disabled=m.locked;b.onclick=sxAction(()=>sxReadMail(m.id));row.append(text,b);$('sx-inbox').append(row)}
 }
-function sxCard(container,card,back=false){container.replaceChildren();const paper=document.createElement('div');paper.className='sx-card';paper.style.background=card.color;const customText=getComputedStyle(document.documentElement).getPropertyValue('--text-postcard').trim();paper.style.color=customText&&customText!=='auto'&&CSS.supports('color',customText)?customText:sxContrast(card.color);const tag=document.createElement('div');tag.className='sx-title';tag.textContent='IROZOME / COLOR MAIL';paper.append(tag);
- if(!back){const star=document.createElement('span');star.className='sx-star';star.style.background=card.star_color;star.setAttribute('aria-hidden','true');paper.append(star);if(card.photo?.startsWith('data:image/jpeg;base64,')){const img=document.createElement('img');img.className='sx-photo';img.src=card.photo;img.alt='Postcard photograph';paper.append(img)}const title=document.createElement('h2');title.textContent=card.title;paper.append(title)}else{const text=document.createElement('p');text.textContent=card.message;paper.append(text)}
- const foot=document.createElement('div');foot.className='sx-title';foot.textContent=`${card.color.toUpperCase()} / ${formatName(sxProfile(card.sender).name)} → ${formatName(sxProfile(card.recipient).name)}`;paper.append(foot);container.append(paper);
+function sxCard(container,card,back=false){
+ let scene=container.querySelector('.sx-card-scene');
+ if(!scene){
+  scene=document.createElement('div');scene.className='sx-card-scene';
+  const flipper=document.createElement('div');flipper.className='sx-card-flipper';
+  const front=document.createElement('div');front.className='sx-card sx-card-front';
+  const reverse=document.createElement('div');reverse.className='sx-card sx-card-back';
+  flipper.append(front,reverse);scene.append(flipper);container.replaceChildren(scene);
+  scene.onpointermove=e=>{if(e.pointerType==='touch'||reduced)return;const rect=scene.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width-.5,y=(e.clientY-rect.top)/rect.height-.5;flipper.style.setProperty('--tilt-x',`${-y*5}deg`);flipper.style.setProperty('--tilt-y',`${x*5}deg`)};
+  scene.onpointerleave=()=>{flipper.style.removeProperty('--tilt-x');flipper.style.removeProperty('--tilt-y')};
+ }
+ const flipper=scene.firstElementChild,front=flipper.children[0],reverse=flipper.children[1];
+ flipper.classList.toggle('is-flipped',back);front.setAttribute('aria-hidden',String(back));reverse.setAttribute('aria-hidden',String(!back));
+ const customText=getComputedStyle(document.documentElement).getPropertyValue('--text-postcard').trim(),color=customText&&customText!=='auto'&&CSS.supports('color',customText)?customText:sxContrast(card.color);
+ for(const face of[front,reverse]){face.style.background=card.color;face.style.color=color}
+ const tag=document.createElement('div');tag.className='sx-title';tag.textContent='IROZOME / COLOR MAIL';
+ const foot=document.createElement('div');foot.className='sx-title';foot.textContent=`${card.color.toUpperCase()} / ${formatName(sxProfile(card.sender).name)} → ${formatName(sxProfile(card.recipient).name)}`;
+ front.replaceChildren(tag);
+ const star=document.createElement('span');star.className='sx-star';star.style.background=card.star_color;star.setAttribute('aria-hidden','true');front.append(star);
+ const title=document.createElement('h2');title.textContent=card.title;front.append(title,foot);
+ reverse.replaceChildren();const backTag=tag.cloneNode(true);reverse.append(backTag);
+ const layout=document.createElement('div');layout.className='sx-back-layout';
+ const message=document.createElement('p');message.className='sx-message';message.textContent=card.message;layout.append(message);
+ if(card.photo?.startsWith('data:image/jpeg;base64,')){layout.classList.add('has-photo');const img=document.createElement('img');img.className='sx-photo';img.src=card.photo;img.alt='Postcard photograph';layout.append(img)}
+ reverse.append(layout,foot.cloneNode(true));
+ const flip=$('sx-card-flip')||$('sx-read-flip');if(flip)flip.setAttribute('aria-pressed',String(back));
 }
 function sxContrast(hex){const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722>.179?'#222222':'#ffffff'}
 let sxMailOperation=0;
