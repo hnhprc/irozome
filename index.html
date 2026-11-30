@@ -540,7 +540,7 @@ function renderAbout(){
  const stars=['✦','✧','★','☆'];
  return ABOUT.map(([heading,content,kind])=>{
   const title='<h2>'+esc(heading)+'</h2>';
-  if(!Array.isArray(content))return title+'<p>'+esc(content)+'</p>'+(kind==='mark'?'<img class="about-mark" src="favicon-previous.svg" alt="Previous Irozome favicon">':'');
+  if(!Array.isArray(content))return title+(kind==='mark'?'<img class="about-mark" src="favicon-previous.svg" alt="Previous Irozome favicon">':'')+'<p>'+esc(content)+'</p>';
   const tag=kind==='steps'?'ol':'ul';
   const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
   return title+'<'+tag+' class="'+listClass+'">'+content.map(([label,text],i)=>
