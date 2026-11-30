@@ -1,4 +1,4 @@
--- Apply in Supabase SQL Editor to enable proposer canvas deletion.
+-- Apply in Supabase SQL Editor to enable owner and proposer canvas deletion.
 create or replace function public.iro_delete_canvas(canvas_id uuid)
 returns void
 language plpgsql
