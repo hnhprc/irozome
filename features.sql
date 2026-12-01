@@ -1,4 +1,4 @@
--- Apply in Supabase SQL Editor to enable owner and proposer canvas deletion.
+-- Apply in Supabase SQL Editor to enable canvas and memory deletion.
 alter table public.iro_canvases
   add column if not exists theme_id uuid references public.iro_themes(id) on delete set null;
 
@@ -111,5 +111,34 @@ $$;
 
 revoke all on function public.iro_delete_theme_proposal(uuid) from public;
 grant execute on function public.iro_delete_theme_proposal(uuid) to authenticated;
+
+create or replace function public.iro_delete_entry(entry_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if not exists (
+    select 1
+    from public.iro_entries e
+    where e.id = entry_id
+      and e.owner = auth.uid()
+  ) then
+    raise exception 'Memory not found or you are not allowed to delete it.'
+      using errcode = '42501';
+  end if;
+
+  delete from public.iro_stars
+  where entry = entry_id;
+
+  delete from public.iro_entries
+  where id = entry_id
+    and owner = auth.uid();
+end;
+$$;
+
+revoke all on function public.iro_delete_entry(uuid) from public;
+grant execute on function public.iro_delete_entry(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
