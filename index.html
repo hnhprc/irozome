@@ -173,7 +173,7 @@ header{padding:25px 5%;border-bottom:1px solid var(--green);display:flex;justify
 nav{display:flex;gap:28px}
 .link{position:relative;font-size:12px;padding:8px 0;color:var(--text-link)}
 .link:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .3s}
-.link:hover:after,.link.active:after{transform:scaleX(1)}
+.link:hover:after{transform:scaleX(1)}
 main{max-width:1250px;margin:auto;padding:35px 5%}
 .small{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--text-intro-label)}
 .pink{color:var(--text-highlight)}
@@ -441,7 +441,7 @@ nav .link{font-family:"Andale Mono",monospace}
 <button class="brand" id="brand" aria-label="irozo.me home" style="color:var(--text-brand);font-family:var(--font-body)">
 <canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><canvas class="graphic-logo" width="48" height="64" aria-hidden="true"></canvas></button>
 <nav>
-<button class="link active" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
+<button class="link" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">little worlds</button>
 </nav><button class="link" id="aboutNav" style="color:var(--text-about-navigation);font-family:'Andale Mono',monospace">about</button>
 </header>
