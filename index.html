@@ -254,6 +254,9 @@ h1{letter-spacing:-2px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}
 }
+@keyframes page-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+main>section:not([hidden]){animation:page-enter .24s ease-out both}
+@media(prefers-reduced-motion:reduce){main>section:not([hidden]){animation:none}}
 
 
 /* Compact, connected color chart */
@@ -515,11 +518,13 @@ if(!reduced){const count=parseInt(getComputedStyle(document.documentElement).get
 // ACCOUNT DELETE: the SQL function verifies auth.uid(); no administrator key in HTML.
 function deleteAccount(){show('<h2>Delete account?</h2><p>This permanently deletes your profile, memories, photos, friendships and star reactions. This cannot be undone.</p><form id="form">'+field('Type DELETE to confirm','confirmation')+'<p id="formError" role="alert"></p><button class="solid danger" type="submit">Permanently delete my account</button></form>');wireForm(async()=>{if($('confirmation').value!=='DELETE')throw Error('Type DELETE to confirm.');await query(db.rpc('iro_delete_my_account'));await db.auth.signOut({scope:'local'});location.replace(CONFIG.siteURL)})}
 
-const pixelSize=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cursor-pixel-size'))||6,pixelSpacing=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cursor-pixel-spacing'))||9,trail=$('trail'),ctx=trail.getContext('2d');let cells=[],trailW=0,trailH=0;
+const pixelSize=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cursor-pixel-size'))||6,pixelSpacing=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cursor-pixel-spacing'))||9,trail=$('trail'),ctx=trail.getContext('2d');let cells=[],trailW=0,trailH=0,trailFrame=0;
 function resizeTrail(){const scale=window.devicePixelRatio||1;trailW=window.innerWidth;trailH=window.innerHeight;trail.width=Math.round(trailW*scale);trail.height=Math.round(trailH*scale);ctx.setTransform(scale,0,0,scale,0,0)}
 resizeTrail();window.addEventListener('resize',resizeTrail,{passive:true});
-window.addEventListener('pointermove',e=>{if(reduced||e.pointerType==='touch')return;cells.push({x:Math.floor(e.clientX/pixelSpacing)*pixelSpacing,y:Math.floor(e.clientY/pixelSpacing)*pixelSpacing,t:performance.now(),c:getComputedStyle(document.documentElement).getPropertyValue(Math.random()>.5?'--cursor-pixel-a':'--cursor-pixel-b').trim()});if(cells.length>80)cells.shift()},{passive:true});
-function animateTrail(t){if(!document.hidden){ctx.clearRect(0,0,trailW,trailH);cells=cells.filter(c=>t-c.t<900);for(const c of cells){ctx.globalAlpha=(1-(t-c.t)/900)*.45;ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,pixelSize,pixelSize)}}requestAnimationFrame(animateTrail)}if(!reduced)requestAnimationFrame(animateTrail);
+function scheduleTrail(){if(!reduced&&!document.hidden&&!trailFrame&&cells.length)trailFrame=requestAnimationFrame(animateTrail)}
+window.addEventListener('pointermove',e=>{if(reduced||document.hidden||e.pointerType==='touch')return;cells.push({x:Math.floor(e.clientX/pixelSpacing)*pixelSpacing,y:Math.floor(e.clientY/pixelSpacing)*pixelSpacing,t:performance.now(),c:getComputedStyle(document.documentElement).getPropertyValue(Math.random()>.5?'--cursor-pixel-a':'--cursor-pixel-b').trim()});if(cells.length>80)cells.shift();scheduleTrail()},{passive:true});
+function animateTrail(t){trailFrame=0;if(document.hidden)return;ctx.clearRect(0,0,trailW,trailH);cells=cells.filter(c=>t-c.t<900);for(const c of cells){ctx.globalAlpha=(1-(t-c.t)/900)*.45;ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,pixelSize,pixelSize)}if(cells.length)scheduleTrail()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(trailFrame)cancelAnimationFrame(trailFrame);trailFrame=0}else scheduleTrail()});
 
 // Mobile-safe logo: paint an actual artwork frame without requiring video playback.
 (()=>{
