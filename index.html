@@ -271,6 +271,9 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 .about-mark{display:block;width:64px;height:64px;object-fit:contain;margin:12px auto 32px}
 .about-content h2{font-size:22px;margin-top:32px;color:var(--text-about-heading)}
 .about-content .graphic-logo{width:100px;height:135px}.about-content p{font-size:12px}
+.about-intro{margin:8px 0 14px}
+.about-intro h2{margin:0 0 6px;font-size:20px;line-height:1.3;color:var(--text-about-heading)}
+.about-intro p{font-size:12px;line-height:1.7;margin:0}
 .about-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(52px,8vw,96px) clamp(32px,5vw,68px);align-items:start;padding:46px 12px 64px}
 .about-card{position:relative;left:var(--scatter-x);top:var(--scatter-y);min-width:0;z-index:0}
 .about-card:hover,.about-card[open],.about-card:focus-within{z-index:2}
@@ -568,7 +571,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(trailFr
 
 function renderAbout(){
  const stars=['✦','✧','★','☆'];
- const sections=[...ABOUT];
+ const [intro,...sections]=ABOUT;
  for(let i=sections.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sections[i],sections[j]]=[sections[j],sections[i]]}
  const mobile=matchMedia('(max-width:600px)').matches;
  const cards=sections.map(([heading,content,kind])=>{
@@ -585,7 +588,7 @@ function renderAbout(){
   const x=Math.round(Math.random()*(mobile?16:48)-(mobile?8:24)),y=Math.round(Math.random()*40-20);
   return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
  }).join('');
- return '<div class="about-board">'+cards+'</div>';
+ return `<div class="about-intro"><h2>${esc(intro[0])}</h2><p>${esc(intro[1])}</p></div><div class="about-board">${cards}</div>`;
 }
 function wireAbout(){
  for(const card of $('about').querySelectorAll('.about-card')){
