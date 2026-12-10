@@ -199,10 +199,13 @@ h1 span{color:var(--text-hero-highlight)}
 footer{margin-top:30px;padding:22px 0;border-top:1px solid var(--green);display:flex;justify-content:space-between;font-size:10px;color:var(--text-footer)}
 .notice{font-size:11px;line-height:1.7;color:var(--text-notice)}
 dialog{border:1px solid var(--green);background:var(--bg);width:min(460px,92vw);max-height:90vh;overflow:auto;padding:28px;color:var(--text-dialog)}
-dialog.memory-open{overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--text-neutral) transparent;scrollbar-gutter:stable}
-dialog.memory-open::-webkit-scrollbar{width:8px}
-dialog.memory-open::-webkit-scrollbar-track{background:transparent}
-dialog.memory-open::-webkit-scrollbar-thumb{background:var(--text-neutral);border:2px solid var(--bg);border-radius:8px}
+dialog.memory-open{overflow:hidden;padding-right:30px}
+dialog.memory-open #modalBody{max-height:calc(90vh - 58px);overflow-y:auto;scrollbar-width:none}
+dialog.memory-open #modalBody::-webkit-scrollbar{display:none}
+#memoryScrollbar{display:none}
+dialog.memory-open #memoryScrollbar{display:block;position:absolute;top:52px;right:10px;bottom:20px;width:8px;border-radius:8px;background:#60606033;touch-action:none;cursor:pointer}
+#memoryScrollbar:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#memoryScrollbarThumb{position:absolute;top:0;left:0;right:0;min-height:24px;border-radius:8px;background:var(--text-neutral);pointer-events:none}
 dialog::backdrop{background:#24233666;backdrop-filter:blur(6px)}
 dialog h2{font-size:32px;font-weight:400;letter-spacing:-1px}
 #modal .signin-form .signin-note,#modal .signin-form #formError{font-size:10px;line-height:1.5}
@@ -437,7 +440,7 @@ nav .link{font-family:"Andale Mono",monospace}
 </header>
 <main><div class="controls"><button class="solid" id="auth">Create my space</button><button class="link" id="friendsButton">Friends</button></div><p id="status" role="status" aria-busy="true">Loading…</p>
 <section id="landing" hidden><h1>Memories,<br>in colors.</h1><button class="solid" id="start">Create my space</button> <button class="link" id="browse">Browse spaces</button></section><section id="profile" hidden><div class="hero" id="hero"><div class="small">hello, it's</div><h1><span id="name"></span>,<br>in colors.</h1><p id="location"></p><p class="subtitle" id="profileBio"></p></div><button class="link" id="editProfile">Edit profile</button><button class="link" id="friendAction">Add friend</button><div class="home-image"><img id="homeImage" alt="Public home image" hidden></div><div class="cover-controls"><button class="link" id="chooseCover">Choose home image</button><button class="link" id="removeCover" aria-label="Remove home image" title="Remove home image">×</button></div><div class="controls"><div class="profile-tabs"><div class="toggle"><button id="owner">My memories</button><button id="visitor">Public preview</button></div><button class="profile-tab" id="iroiroTab">iroiro</button></div></div><label class="form-label">Month <input type="month" id="period"></label><div id="board" class="board"></div><h2>Monthly color</h2><div id="palette" class="palette"></div></section>
-<section id="about" class="about-content" hidden></section><section id="worlds" hidden><h2>People</h2><input class="field" id="search" placeholder="Search people" aria-label="Search people"><div class="friends" id="people" style="flex-wrap:wrap;gap:20px;justify-content:flex-start"></div></section><footer>irozo.me ₊˚⊹⋆ 色染め</footer></main><dialog id="modal"><button class="close" id="close" aria-label="Close">×</button><div id="modalBody"></div></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
+<section id="about" class="about-content" hidden></section><section id="worlds" hidden><h2>People</h2><input class="field" id="search" placeholder="Search people" aria-label="Search people"><div class="friends" id="people" style="flex-wrap:wrap;gap:20px;justify-content:flex-start"></div></section><footer>irozo.me ₊˚⊹⋆ 色染め</footer></main><dialog id="modal"><button class="close" id="close" aria-label="Close">×</button><div id="modalBody"></div><div id="memoryScrollbar" role="scrollbar" tabindex="0" aria-label="Memory content scroll position" aria-controls="modalBody" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="memoryScrollbarThumb" aria-hidden="true"></div></div></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=window.supabase?.createClient(CONFIG.url,CONFIG.key);let user=null,profiles=[],current=null,entries=[],preview=false,period=new Date().toISOString().slice(0,7),generation=0;
 const formatName=s=>{s=String(s||'').trim().toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
@@ -450,7 +453,47 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notice(s){$('status').textContent=s}
 async function query(p){const r=await p;if(r.error)throw r.error;return r.data}
 function run(fn){return async(...args)=>{const button=args[0]?.currentTarget instanceof HTMLButtonElement?args[0].currentTarget:null;if(button?.disabled)return;if(button){button.disabled=true;button.setAttribute('aria-busy','true')}try{await fn(...args)}catch(e){notice(e.message||'Something went wrong. Try again.')}finally{if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy')}}}}
-function show(s){const modal=$('modal');modal.classList.remove('memory-open');$('modalBody').innerHTML=s;if(!modal.open)modal.showModal()}
+function show(s){const modal=$('modal'),body=$('modalBody');modal.classList.remove('memory-open');body.removeAttribute('tabindex');body.removeAttribute('aria-label');body.scrollTop=0;body.innerHTML=s;if(!modal.open)modal.showModal()}
+function updateMemoryScrollbar(){
+ const modal=$('modal'),body=$('modalBody'),track=$('memoryScrollbar'),thumb=$('memoryScrollbarThumb');
+ if(!modal.classList.contains('memory-open'))return;
+ const trackHeight=track.clientHeight,maxScroll=body.scrollHeight-body.clientHeight;
+ const thumbHeight=maxScroll>0?Math.max(24,trackHeight*body.clientHeight/body.scrollHeight):trackHeight;
+ thumb.style.height=Math.min(trackHeight,thumbHeight)+'px';
+ const maxThumb=trackHeight-thumb.offsetHeight,ratio=maxScroll>0?body.scrollTop/maxScroll:0;
+ thumb.style.transform=`translateY(${maxThumb*ratio}px)`;
+ track.setAttribute('aria-valuenow',String(Math.round(ratio*100)));
+}
+$('modalBody').addEventListener('scroll',updateMemoryScrollbar,{passive:true});
+$('modalBody').addEventListener('load',updateMemoryScrollbar,true);
+window.addEventListener('resize',updateMemoryScrollbar);
+$('memoryScrollbar').addEventListener('pointerdown',e=>{
+ const track=$('memoryScrollbar'),thumb=$('memoryScrollbarThumb'),body=$('modalBody'),rect=track.getBoundingClientRect(),thumbRect=thumb.getBoundingClientRect(),maxScroll=body.scrollHeight-body.clientHeight;
+ if(maxScroll<=0)return;
+ if(e.clientY<thumbRect.top||e.clientY>thumbRect.bottom){
+  const maxThumb=track.clientHeight-thumb.offsetHeight;
+  body.scrollTop=Math.max(0,Math.min(maxScroll,(e.clientY-rect.top-thumb.offsetHeight/2)/maxThumb*maxScroll));
+ }
+ track._pointerStart=e.clientY;track._scrollStart=body.scrollTop;track.setPointerCapture(e.pointerId);e.preventDefault();
+});
+$('memoryScrollbar').addEventListener('pointermove',e=>{
+ const track=$('memoryScrollbar');
+ if(!track.hasPointerCapture(e.pointerId))return;
+ const body=$('modalBody'),thumb=$('memoryScrollbarThumb'),maxScroll=body.scrollHeight-body.clientHeight,maxThumb=track.clientHeight-thumb.offsetHeight;
+ if(maxScroll>0&&maxThumb>0)body.scrollTop=track._scrollStart+(e.clientY-track._pointerStart)/maxThumb*maxScroll;
+});
+$('memoryScrollbar').addEventListener('pointerup',e=>{const track=$('memoryScrollbar');if(track.hasPointerCapture(e.pointerId))track.releasePointerCapture(e.pointerId)});
+$('memoryScrollbar').addEventListener('keydown',e=>{
+ const body=$('modalBody'),step=Math.max(40,body.clientHeight*.9);
+ if(e.key==='ArrowDown')body.scrollTop+=40;
+ else if(e.key==='ArrowUp')body.scrollTop-=40;
+ else if(e.key==='PageDown')body.scrollTop+=step;
+ else if(e.key==='PageUp')body.scrollTop-=step;
+ else if(e.key==='Home')body.scrollTop=0;
+ else if(e.key==='End')body.scrollTop=body.scrollHeight;
+ else return;
+ e.preventDefault();updateMemoryScrollbar();
+});
 function field(label,id,value='',type='text'){return `<label class="form-label">${label}<input class="field" id="${id}" type="${type}" value="${esc(value)}"></label>`}
 function area(label,id,value=''){return `<label class="form-label">${label}<textarea class="field" id="${id}">${esc(value)}</textarea></label>`}
 function wireForm(fn){$('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;b.setAttribute('aria-busy','true');try{await fn()}catch(err){$('formError').textContent=err.message}finally{b.disabled=false;b.removeAttribute('aria-busy')}}}
@@ -504,15 +547,16 @@ async function openEntry(e){
  const musicMarkup=music?`<a class="music-track-link" aria-label="Search YouTube Music for ${esc(music)}" href="https://music.youtube.com/search?q=${encodeURIComponent(music)}" target="_blank" rel="noopener noreferrer">${esc(music)}</a>`:'';
  const details=[...(privateView&&location?[['Location',esc(location)]]:[]),...(musicMarkup&&(privateView||friendView)?[['Music',musicMarkup]]:[])].map(([label,value])=>`<div class="entry-detail"><dt>${label}</dt><dd>${value}</dd></div>`).join('');
  show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}`:'')+((privateView||friendView)&&details?`<dl class="entry-details">${details}</dl>`:'')+((privateView||friendView)&&e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':'')+(privateView?`<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>');
- $('modal').classList.add('memory-open');
+ $('modal').classList.add('memory-open');$('modalBody').setAttribute('tabindex','0');$('modalBody').setAttribute('aria-label','Memory details');updateMemoryScrollbar();
  if(privateView){$('editMemory').onclick=()=>edit(e);$('bookmark').onclick=run(async()=>{await query(db.from('iro_entries').update({starred:!e.starred}).eq('id',e.id));e.starred=!e.starred;await openEntry(e)});$('deleteMemory').onclick=()=>confirmDeleteEntry(e)}
  let stars;
  try{stars=await query(db.from('iro_stars').select('person').eq('entry',e.id))}
- catch(error){if($('reactions')){$('reactions').textContent='Could not load stars.';$('react').removeAttribute('aria-busy')}throw error}
+ catch(error){if($('reactions')){$('reactions').textContent='Could not load stars.';$('react').removeAttribute('aria-busy');updateMemoryScrollbar()}throw error}
  if(!$('reactions'))return;
  $('reactions').textContent=stars.length+' public stars';
  const mine=stars.some(s=>s.person===user?.id);
  $('react').textContent=mine?'★ Remove my star':'☆ Leave a star';$('react').disabled=false;$('react').removeAttribute('aria-busy');
+ updateMemoryScrollbar();
  $('react').onclick=run(async()=>{if(!user)return login();await query(mine?db.from('iro_stars').delete().eq('entry',e.id).eq('person',user.id):db.from('iro_stars').insert({entry:e.id,person:user.id}));await openEntry(e)});
 }
 function confirmDeleteEntry(e){if(!own())return;show(`<h2>Delete memory?</h2><p>Delete “${esc(e.title)}” and its stars? This can’t be undone.</p><form id="form"><p id="formError" role="alert"></p><button class="solid danger" type="submit">Delete memory</button> <button class="link" type="button" id="cancelDelete">Cancel</button></form>`);$('cancelDelete').onclick=()=>$('modal').close();wireForm(async()=>{await query(db.rpc('iro_delete_entry',{entry_id:e.id}));$('modal').close();await visit(current)})}
