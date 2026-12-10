@@ -227,6 +227,7 @@ input[type=color]{height:42px;width:60px;border:0;padding:0;vertical-align:middl
 .music-field-row{display:flex;align-items:flex-end;gap:8px}
 .music-field-row>.form-label{flex:1;min-width:0}
 .music-field-row>.link{font-size:18px;padding:4px 8px;margin-bottom:6px}
+.music-search-link{display:inline-block;margin:0 0 6px;color:var(--pink);font-size:11px}
 .photo-remove-row{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text-notice);font-size:11px}
 .music-track-link{color:var(--pink);text-decoration:underline;text-underline-offset:2px}
 .photo{max-width:100%;max-height:260px;display:block;margin:15px auto}
@@ -535,11 +536,13 @@ async function photo(file){if(!file)return null;if(file.size>CONFIG.maxUploadMB*
 function edit(e={}){
  if(!own())return;
  const musicValue=displayMusic(e.music);let removeExistingPhoto=false;
- show('<h2>'+ (e.id?'Edit memory':'Add a memory')+'</h2><p class="notice">Public: title, date, color. Accepted friends: photos and music. Private: text and location. Home photos are public.</p><form id="form">'+field('Title','title',e.title)+field('Date','date',e.date||new Date().toISOString().slice(0,10),'date')+field('Color','color',e.color||'#a2ab87','color')+area('Memory','body',e.body)+field('Location','loc',e.location)+'<div class="music-field-row">'+field('Music','music',musicValue)+'<button class="link" id="musicClear" type="button" aria-label="Clear music" title="Clear music">×</button></div>'+field('Photo','upload','','file')+(e.photo?'<div class="photo-remove-row" id="existingPhotoAction"><span>Existing photo</span><button class="link" id="removePhoto" type="button" aria-label="Remove existing photo" title="Remove existing photo">×</button></div>':'')+'<p class="notice" id="photoRemoved" hidden>Photo will be removed. <button class="link" id="restorePhoto" type="button">Undo</button></p>'+submit+'</form>');
+ show('<h2>'+ (e.id?'Edit memory':'Add a memory')+'</h2><p class="notice">Public: title, date, color. Accepted friends: photos and music. Private: text and location. Home photos are public.</p><form id="form">'+field('Title','title',e.title)+field('Date','date',e.date||new Date().toISOString().slice(0,10),'date')+field('Color','color',e.color||'#a2ab87','color')+area('Memory','body',e.body)+field('Location','loc',e.location)+'<div class="music-field-row">'+field('Music','music',musicValue)+'<button class="link" id="musicClear" type="button" aria-label="Clear music" title="Clear music">×</button></div><a class="link music-search-link" id="musicSearch" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">Search YouTube Music</a>'+field('Photo','upload','','file')+(e.photo?'<div class="photo-remove-row" id="existingPhotoAction"><span>Existing photo</span><button class="link" id="removePhoto" type="button" aria-label="Remove existing photo" title="Remove existing photo">×</button></div>':'')+'<p class="notice" id="photoRemoved" hidden>Photo will be removed. <button class="link" id="restorePhoto" type="button">Undo</button></p>'+submit+'</form>');
  const removePhotoButton=$('removePhoto');if(removePhotoButton)removePhotoButton.onclick=()=>{removeExistingPhoto=true;$('existingPhotoAction').hidden=true;$('photoRemoved').hidden=false};
  $('restorePhoto').onclick=()=>{removeExistingPhoto=false;$('existingPhotoAction').hidden=false;$('photoRemoved').hidden=true};
  $('upload').accept='image/jpeg,image/png,image/webp';$('title').required=true;$('title').maxLength=100;$('date').required=true;
- $('musicClear').onclick=()=>{$('music').value=''};
+ const musicInput=$('music'),musicSearch=$('musicSearch'),updateMusicSearch=()=>{const query=musicInput.value.trim();musicSearch.href=query?'https://music.youtube.com/search?q='+encodeURIComponent(query):'https://music.youtube.com/'};
+ musicInput.placeholder='Song or artist';musicInput.oninput=updateMusicSearch;updateMusicSearch();
+ $('musicClear').onclick=()=>{musicInput.value='';updateMusicSearch()};
  wireForm(async()=>{const row={owner:user.id,title:$('title').value.trim(),date:$('date').value,color:$('color').value,body:$('body').value,location:formatLocation($('loc').value),music:$('music').value.trim(),photo:removeExistingPhoto?null:e.photo||null};if(!row.title)throw Error('Enter a title.');if($('upload').files[0])row.photo=await photo($('upload').files[0]);if(e.id)await query(db.from('iro_entries').update(row).eq('id',e.id));else await query(db.from('iro_entries').insert(row));period=row.date.slice(0,7);$('modal').close();await visit(current)});
 }
 async function openEntry(e){
