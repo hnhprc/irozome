@@ -164,13 +164,13 @@ button[aria-busy="true"]::after,#status[aria-busy="true"]::before{content:'';dis
 #status[aria-busy="true"]::before{margin-left:0;margin-right:8px}
 @keyframes busy-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){button[aria-busy="true"]::after,#status[aria-busy="true"]::before{animation:none}}
-header{padding:25px 5%;display:flex;justify-content:space-between;align-items:center}
+header{padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
 .brand{font-size:26px;letter-spacing:-1.5px}
 nav{display:flex;gap:28px}
 .link{position:relative;font-size:12px;padding:8px 0;color:var(--text-link)}
 .link:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .link:hover:after{transform:scaleX(1)}
-main{max-width:1250px;margin:auto;padding:35px 5%}
+main{max-width:1250px;margin:auto;padding:24px 5%}
 .small{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--text-intro-label)}
 .hero{position:relative;isolation:isolate;padding:40px 0 48px;overflow:hidden}
 #trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
@@ -234,7 +234,7 @@ input[type=color]{height:42px;width:60px;border:0;padding:0;vertical-align:middl
  [hidden]{display:none!important}
 @media(max-width:700px){nav{gap:18px}
 .brand{font-size:22px}
-main{padding:20px}
+main{padding:16px 20px}
 .hero{padding-top:20px}
 h1{letter-spacing:-2px}
 .board{grid-template-columns:repeat(4,1fr);gap:17px;padding:25px 0}
