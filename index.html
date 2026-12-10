@@ -133,7 +133,7 @@ const ABOUT=[['IROZOME','A personal color archive.'],['Color & Culture','色 (ir
  --star-color: #ff66e6;
  --logo-gap: -10px; /* Space between wordmark and symbol */
  --graphic-logo-width: 17px; /* Symbol size */
- --graphic-logo-pixels: 25; /* Lower = chunkier pixels; higher = smoother */
+ --graphic-logo-pixels: 12; /* Lower = chunkier pixels; higher = smoother */
  --graphic-logo-thickness: 0.2; /* Extra stroke width in low-resolution pixels */
  --motion-logo-size: 170px; /* Animated wordmark size */
  --logo-float-distance: -15px; /* Floating height */
@@ -301,7 +301,7 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}nav{flex-wrap:wrap}.brand{gap:0}.graphic-logo{width:48px;height:68px}}
 
 /* Header logo sizes and gentle floating motion */
-.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;aspect-ratio:3/4;animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:pixelated}
+.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:pixelated}
 .brand > #logoCanvas{width:var(--motion-logo-size)!important;height:var(--motion-logo-size)!important;image-rendering:pixelated}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--logo-float-distance))}}
 @media(prefers-reduced-motion:reduce){.brand > .graphic-logo{animation:none}}
@@ -431,7 +431,7 @@ nav .link{font-family:"Andale Mono",monospace}
 </style><div id="stardust" aria-hidden="true"></div><canvas id="trail" aria-hidden="true"></canvas>
 <header>
 <button class="brand" id="brand" aria-label="irozo.me home" style="color:var(--text-brand);font-family:var(--font-body)">
-<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><canvas class="graphic-logo" width="48" height="64" aria-hidden="true"></canvas></button>
+<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><canvas class="graphic-logo" width="48" height="49" aria-hidden="true"></canvas></button>
 <nav>
 <button class="link" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">people</button>
