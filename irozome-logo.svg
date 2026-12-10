@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="300 30 930 950" fill="none">
+  <title>irozome 3, star and C logo</title>
+  <desc>A rounded monoline 3, overlapping star, and open C. Transparent background.</desc>
+  <!-- EDIT HERE: stroke = logo color; stroke-width = thickness for ALL shapes. -->
+  <g stroke="#f000e8" stroke-width="52" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Numeral 3, including the curved stroke crossing the star. -->
+    <path id="three" d="M623 234 C655 122 774 88 864 130 C950 170 973 259 902 319 C866 350 821 365 784 375 C869 367 940 421 947 491 C951 545 899 584 832 606 C735 638 630 603 550 510"/>
+    <!-- Star: its lower points remain above the C baseline. -->
+    <path id="star" d="M770 315 L840 510 L1008 510 L864 610 L929 785 L770 703 L607 785 L668 610 L550 510 L695 510 Z"/>
+    <!-- Open C with a flat baseline and rising right endpoint. -->
+    <path id="cee" d="M550 470 C466 514 410 585 410 674 C410 783 495 882 606 882 L930 882 C1023 882 1104 807 1125 716"/>
+  </g>
+</svg>

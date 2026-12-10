@@ -141,4 +141,29 @@ $$;
 revoke all on function public.iro_delete_entry(uuid) from public;
 grant execute on function public.iro_delete_entry(uuid) to authenticated;
 
+create or replace function public.iro_friend_media(target_owner uuid)
+returns table(entry_id uuid, photo text, music text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id, e.photo, e.music
+  from public.iro_entries e
+  where e.owner = target_owner
+    and auth.uid() is not null
+    and exists (
+      select 1
+      from public.iro_friends f
+      where f.accepted is true
+        and (
+          (f.sender = auth.uid() and f.recipient = target_owner)
+          or (f.recipient = auth.uid() and f.sender = target_owner)
+        )
+    );
+$$;
+
+revoke all on function public.iro_friend_media(uuid) from public;
+grant execute on function public.iro_friend_media(uuid) to authenticated;
+
 notify pgrst, 'reload schema';
