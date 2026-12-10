@@ -274,7 +274,7 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 .about-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(52px,8vw,96px) clamp(32px,5vw,68px);align-items:start;padding:46px 12px 64px}
 .about-card{position:relative;left:var(--scatter-x);top:var(--scatter-y);min-width:0;z-index:0}
 .about-card:hover,.about-card[open],.about-card:focus-within{z-index:2}
-.about-card summary{display:inline-flex;max-width:100%;padding:0;color:var(--text-about-heading);font:clamp(16px,var(--scatter-size),26px)/1.3 var(--font-title);cursor:pointer;list-style:none}
+.about-card summary{display:inline-flex;max-width:100%;padding:0;color:var(--text-about-heading);font:20px/1.3 var(--font-title);cursor:pointer;list-style:none}
 .about-card summary::-webkit-details-marker{display:none}
 .about-card summary:hover,.about-card[open] summary{color:var(--pink);text-decoration:underline;text-underline-offset:5px}
 .about-card summary:focus-visible{outline:2px solid var(--pink);outline-offset:5px}
@@ -582,8 +582,8 @@ function renderAbout(){
     '<span><strong>'+esc(label)+'</strong>'+ (kind==='stars'?' ('+esc(text)+')':'. '+esc(text))+'</span></li>'
    ).join('')+'</'+tag+'>';
   }
-  const x=Math.round(Math.random()*(mobile?16:48)-(mobile?8:24)),y=Math.round(Math.random()*40-20),size=(Math.random()*(mobile?5:7)+(mobile?16:18)).toFixed(1);
-  return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px;--scatter-size:${size}px"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
+  const x=Math.round(Math.random()*(mobile?16:48)-(mobile?8:24)),y=Math.round(Math.random()*40-20);
+  return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
  }).join('');
  return '<div class="about-board">'+cards+'</div>';
 }
