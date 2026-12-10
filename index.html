@@ -267,10 +267,22 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 .toggle:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/2);background:var(--green);transition:transform .3s ease;z-index:-1}
 .toggle.is-preview:before{transform:translateX(100%)}
 .toggle button{border-radius:0;background:transparent!important;min-width:105px}
-.subtitle{white-space:pre-line}.about-content{max-width:720px;line-height:1.8;color:var(--text-body);font-family:var(--font-body)}
+.subtitle{white-space:pre-line}.about-content{max-width:980px;line-height:1.75;color:var(--text-body);font-family:var(--font-body)}
 .about-mark{display:block;width:64px;height:64px;object-fit:contain;margin:12px auto 32px}
 .about-content h2{font-size:22px;margin-top:32px;color:var(--text-about-heading)}
-.about-content .graphic-logo{width:100px;height:135px}.about-content p{font-size:14px}
+.about-content .graphic-logo{width:100px;height:135px}.about-content p{font-size:12px}
+.about-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,44px) clamp(18px,3vw,34px);align-items:start;padding:28px 4px 48px}
+.about-card{position:relative;min-width:0;z-index:0;transform:translate(var(--scatter-x),var(--scatter-y)) rotate(var(--scatter-angle));transition:transform .2s ease}
+.about-card:hover,.about-card[open],.about-card:focus-within{z-index:2}
+.about-card summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:16px 18px;border:1px solid var(--green);background:var(--bg);color:var(--text-about-heading);font:clamp(15px,2vw,20px)/1.3 var(--font-title);cursor:pointer;list-style:none}
+.about-card summary::-webkit-details-marker{display:none}
+.about-card summary::after{content:'+';flex-shrink:0;font:18px/1 var(--font-label);color:var(--text-about-bullet)}
+.about-card[open] summary::after{content:'−'}
+.about-panel{padding:14px 16px;border:1px solid var(--green);border-top:0;background:var(--bg);box-shadow:0 12px 28px #0001}
+.about-panel p{font-size:12px;line-height:1.7;margin:4px 0 8px}
+.about-panel .about-mark{margin:8px auto 16px}
+@media(max-width:600px){.about-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}}
+@media(max-width:380px){.about-board{grid-template-columns:1fr}}
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}nav{flex-wrap:wrap}.brand{gap:0}.graphic-logo{width:48px;height:68px}}
 
 /* Header logo sizes and gentle floating motion */
@@ -310,7 +322,7 @@ nav .link{font-family:"Andale Mono",monospace}
 [hidden]{display:none!important}#landing{padding:80px 0;font-family:"Andale Mono", monospace}#landing h1{font-family:"Helvetica Neue",Arial,sans-serif;font-size:var(--landing-size);color:var(--landing-color)}#requests button{font-family:var(--action-font);font-size:var(--action-size);color:var(--action-color);margin:8px;padding:5px 8px}#requests>div{padding:12px 0}.danger{color:var(--danger-color)}
 
 /* ===== ABOUT LISTS & FRIEND ACTIONS: editable spacing and fonts ===== */
-:root { --about-size:14px; --about-item-gap:12px; --friend-action-gap:4px; }
+:root { --about-size:12px; --about-item-gap:10px; --friend-action-gap:4px; }
 .about-content ul,.about-content ol {font-size:var(--about-size);margin:16px 0;padding-left:24px;}
 .about-content li {margin-bottom:var(--about-item-gap);padding-left:4px;}
 .about-stars{list-style:none;padding-left:0!important;}
@@ -472,7 +484,7 @@ async function friends(){if(!user)return login();const rows=await query(db.from(
 $('close').onclick=()=>$('modal').close();$('auth').onclick=run(async()=>{if(user){await query(db.auth.signOut());location.reload()}else login()});$('editProfile').onclick=profileForm;
 $('home').onclick=$('brand').onclick=run(async()=>{preview=false;if(user)await visit(user.id);else landing()});$('owner').onclick=run(async()=>{preview=false;if(user)await visit(user.id);else login()});$('visitor').onclick=run(async()=>{preview=true;await visit(current)});$('period').onchange=run(async()=>{period=$('period').value;await visit(current)});$('search').oninput=renderPeople;$('friendsButton').onclick=run(friends);
 $('friendAction').onclick=run(async()=>{const b=$('friendAction');b.disabled=true;try{const state=await query(db.rpc('iro_request_friend',{target:current}));notice(({sent:'Friend request sent.',pending:'Request already sent.',incoming:'This person has sent you a request. Open Friends & requests to accept.',friends:'You are already friends.'})[state]);}finally{b.disabled=false}});
-$('aboutNav').onclick=()=>{current=null;$('landing').hidden=true;$('worlds').hidden=true;$('profile').hidden=true;$('about').hidden=false;$('about').innerHTML=renderAbout()};$('worldNav').onclick=browse;$('browse').onclick=browse;$('start').onclick=login;
+$('aboutNav').onclick=()=>{current=null;$('landing').hidden=true;$('worlds').hidden=true;$('profile').hidden=true;$('about').hidden=false;$('about').innerHTML=renderAbout();wireAbout()};$('worldNav').onclick=browse;$('browse').onclick=browse;$('start').onclick=login;
 $('chooseCover').onclick=chooseHomeImage;$('removeCover').onclick=run(async()=>{await query(db.from('iro_profiles').update({home_photo:null}).eq('id',user.id));await refresh();await visit(current)});
 async function boot(){$('status').setAttribute('aria-busy','true');try{if(!db)throw Error('Could not load Supabase. Check your internet connection.');const session=await query(db.auth.getSession());user=session.session?.user||null;await refresh();if(user&&!profiles.some(p=>p.id===user.id))profileForm();else if(user)await visit(user.id);else if(!user)landing();notice(user?'Signed in. Changes sync to your account.':'Browse spaces or create your own.')}finally{$('status').removeAttribute('aria-busy')}}
 run(boot)();db?.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user.id!==user?.id)setTimeout(()=>run(boot)(),0);if(event==='SIGNED_OUT'){user=null;entries=[];$('modal').close();$('profile').hidden=true;run(boot)()}});
@@ -556,16 +568,30 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(trailFr
 
 function renderAbout(){
  const stars=['✦','✧','★','☆'];
- return ABOUT.map(([heading,content,kind])=>{
-  const title='<h2>'+esc(heading)+'</h2>';
-  if(!Array.isArray(content))return title+(kind==='mark'?'<img class="about-mark" src="favicon-previous.svg" alt="Previous Irozome favicon">':'')+'<p>'+esc(content)+'</p>';
-  const tag=kind==='steps'?'ol':'ul';
-  const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
-  return title+'<'+tag+' class="'+listClass+'">'+content.map(([label,text],i)=>
-   '<li>'+(kind==='stars'?'<span class="about-bullet" aria-hidden="true">'+stars[i%stars.length]+'</span>':'')+
-   '<span><strong>'+esc(label)+'</strong>'+ (kind==='stars'?' ('+esc(text)+')':'. '+esc(text))+'</span></li>'
-  ).join('')+'</'+tag+'>';
+ const sections=ABOUT.map(([heading,content,kind])=>{
+  let description;
+  if(!Array.isArray(content))description=(kind==='mark'?'<img class="about-mark" src="favicon-previous.svg" alt="Previous Irozome favicon">':'')+'<p>'+esc(content)+'</p>';
+  else{
+   const tag=kind==='steps'?'ol':'ul';
+   const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
+   description='<'+tag+' class="'+listClass+'">'+content.map(([label,text],i)=>
+    '<li>'+(kind==='stars'?'<span class="about-bullet" aria-hidden="true">'+stars[i%stars.length]+'</span>':'')+
+    '<span><strong>'+esc(label)+'</strong>'+ (kind==='stars'?' ('+esc(text)+')':'. '+esc(text))+'</span></li>'
+   ).join('')+'</'+tag+'>';
+  }
+  const x=Math.round(Math.random()*24-12),y=Math.round(Math.random()*18-9),angle=(Math.random()*7-3.5).toFixed(1);
+  return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px;--scatter-angle:${angle}deg"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
  }).join('');
+ return '<div class="about-board">'+sections+'</div>';
+}
+function wireAbout(){
+ for(const card of $('about').querySelectorAll('.about-card')){
+  let pinned=false;
+  const summary=card.querySelector('summary');
+  summary.addEventListener('click',event=>{event.preventDefault();pinned=!pinned;card.open=pinned});
+  card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&!pinned)card.open=true});
+  card.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'&&!pinned)card.open=false});
+ }
 }
 // FONT PREVIEW: change these options to include your installed or CSS-loaded fonts.
 (()=>{
