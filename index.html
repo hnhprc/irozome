@@ -216,6 +216,20 @@ input[type=color]{height:42px;width:60px;border:0;padding:0;vertical-align:middl
 .entry-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;white-space:nowrap}
 .entry-bookmark{margin-top:2px}
 .entry-stars{font-size:12px;line-height:1.6;color:var(--text-status)}
+.music-picker{margin:8px 0 14px}
+.music-picker-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.music-choice-label{display:block;font-size:10px;line-height:1.5;margin:4px 0}
+.music-search{margin-top:10px;padding:10px 0}
+.music-results{display:grid;gap:4px}
+.music-result{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--green);padding:8px 0}
+.music-result-pick{display:flex;flex:1;min-width:0;align-items:center;gap:10px;text-align:left;padding:0}
+.music-result-pick img{width:44px;height:44px;object-fit:cover;flex-shrink:0}
+.music-result-copy{min-width:0;overflow-wrap:anywhere}
+.music-result-title{display:block;font:12px/1.5 "Helvetica Neue",Arial,sans-serif}
+.music-result-meta{display:block;font:10px/1.5 "Helvetica Neue",Arial,sans-serif;color:var(--text-status)}
+.music-result-link{font-size:10px;white-space:nowrap}
+.music-track-link{color:var(--text-link);text-decoration:underline;text-underline-offset:2px}
+.music-source{display:block;font-size:10px;line-height:1.5;color:var(--text-status)}
 .photo{max-width:100%;max-height:260px;display:block;margin:15px auto}
 @media(max-width:450px){.entry-detail{grid-template-columns:82px minmax(0,1fr);gap:8px}}
  [hidden]{display:none!important}
@@ -431,6 +445,10 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const db=window.supabase?.createClient(CONFIG.url,CONFIG.key);let user=null,profiles=[],current=null,entries=[],preview=false,period=new Date().toISOString().slice(0,7),generation=0;
 const formatName=s=>{s=String(s||'').trim().toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 const formatLocation=s=>String(s||'').trim().toUpperCase();
+const APPLE_MUSIC_PREFIX='apple-music:';
+function isAppleMusicUrl(value){try{const url=new URL(value);return url.protocol==='https:'&&['music.apple.com','itunes.apple.com'].includes(url.hostname)}catch{return false}}
+function appleArtworkUrl(value){try{const url=new URL(value);return url.protocol==='https:'&&url.hostname.endsWith('.mzstatic.com')?url.href:''}catch{return ''}}
+function parseAppleMusic(value){const raw=String(value||'');if(!raw.startsWith(APPLE_MUSIC_PREFIX))return null;let song;try{song=JSON.parse(raw.slice(APPLE_MUSIC_PREFIX.length))}catch{return null}return song&&typeof song.title==='string'&&typeof song.artist==='string'&&isAppleMusicUrl(song.url)?song:null}
 function landing(){current=null;$('profile').hidden=true;$('about').hidden=true;$('landing').hidden=false;$('worlds').hidden=true}
 function browse(){current=null;++generation;$('landing').hidden=true;$('profile').hidden=true;$('about').hidden=true;$('worlds').hidden=false}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -476,8 +494,57 @@ function chooseHomeImage(){
 }
 function profileForm(){if(!user)return login();const p=profiles.find(p=>p.id===user.id)||{};show('<h2>Edit profile</h2><form id="form">'+field('Name','pname',p.name)+area('Introduction','bio',p.bio)+field('City / country','place',p.location)+field('Representative color','pcolor',p.color||'#ff66e6','color')+submit+'</form><button class="link danger" id="deleteAccount" type="button">Delete account</button>');$('deleteAccount').onclick=deleteAccount;$('pname').required=true;$('pname').maxLength=60;wireForm(async()=>{const name=formatName($('pname').value);if(!name)throw Error('Enter a name.');await query(db.from('iro_profiles').upsert({id:user.id,name,bio:$('bio').value,location:formatLocation($('place').value),color:$('pcolor').value}));$('modal').close();await refresh();await visit(user.id)})}
 async function photo(file){if(!file)return null;if(file.size>CONFIG.maxUploadMB*1048576||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG or WebP up to 8 MB.');const bitmap=await createImageBitmap(file),c=document.createElement('canvas'),ratio=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));c.width=Math.round(bitmap.width*ratio);c.height=Math.round(bitmap.height*ratio);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();return c.toDataURL('image/jpeg',.78)}
-function edit(e={}){if(!own())return;show('<h2>'+ (e.id?'Edit memory':'Add a memory')+'</h2><p class="notice">Title, date, and color are public. Memory text, location, and music are private. Photos stay private unless you choose one as your public home image.</p><form id="form">'+field('Title (public)','title',e.title)+field('Date (public)','date',e.date||new Date().toISOString().slice(0,10),'date')+field('Color (public)','color',e.color||'#a2ab87','color')+area('Memory (private)','body',e.body)+field('Location (private)','loc',e.location)+field('Music (optional, private)','music',e.music)+field('Photo (optional, private)','upload','','file')+'<label><input type="checkbox" id="removePhoto"> Remove existing photo</label>'+submit+'</form>');$('upload').accept='image/jpeg,image/png,image/webp';$('title').required=true;$('title').maxLength=100;$('date').required=true;wireForm(async()=>{const row={owner:user.id,title:$('title').value.trim(),date:$('date').value,color:$('color').value,body:$('body').value,location:formatLocation($('loc').value),music:$('music').value,photo:$('removePhoto').checked?null:e.photo||null};if(!row.title)throw Error('Enter a title.');if($('upload').files[0])row.photo=await photo($('upload').files[0]);if(e.id)await query(db.from('iro_entries').update(row).eq('id',e.id));else await query(db.from('iro_entries').insert(row));period=row.date.slice(0,7);$('modal').close();await visit(current)})}
-async function openEntry(e){const privateView=own(),location=formatLocation(e.location),music=String(e.music||'').trim(),body=String(e.body||''),details=[['Location',location],['Music',music]].filter(([,value])=>value).map(([label,value])=>`<div class="entry-detail"><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('');show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}${details?`<dl class="entry-details">${details}</dl>`:''}${e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':''}<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>');if(privateView){$('editMemory').onclick=()=>edit(e);$('bookmark').onclick=run(async()=>{await query(db.from('iro_entries').update({starred:!e.starred}).eq('id',e.id));e.starred=!e.starred;await openEntry(e)});$('deleteMemory').onclick=()=>confirmDeleteEntry(e)}let stars;try{stars=await query(db.from('iro_stars').select('person').eq('entry',e.id))}catch(error){if($('reactions')){$('reactions').textContent='Could not load stars.';$('react').removeAttribute('aria-busy')}throw error}if(!$('reactions'))return;$('reactions').textContent=stars.length+' public stars';const mine=stars.some(s=>s.person===user?.id);$('react').textContent=mine?'★ Remove my star':'☆ Leave a star';$('react').disabled=false;$('react').removeAttribute('aria-busy');$('react').onclick=run(async()=>{if(!user)return login();await query(mine?db.from('iro_stars').delete().eq('entry',e.id).eq('person',user.id):db.from('iro_stars').insert({entry:e.id,person:user.id}));await openEntry(e)})}
+function edit(e={}){
+ if(!own())return;
+ const savedMusic=parseAppleMusic(e.music),musicText=savedMusic?`${savedMusic.title} — ${savedMusic.artist}`:String(e.music||'');
+ show('<h2>'+ (e.id?'Edit memory':'Add a memory')+'</h2><p class="notice">Title, date, and color are public. Memory text, location, and music are private. Photos stay private unless you choose one as your public home image.</p><form id="form">'+field('Title (public)','title',e.title)+field('Date (public)','date',e.date||new Date().toISOString().slice(0,10),'date')+field('Color (public)','color',e.color||'#a2ab87','color')+area('Memory (private)','body',e.body)+field('Location (private)','loc',e.location)+field('Music (optional, private)','music',musicText)+'<input type="hidden" id="musicChoice"><div class="music-picker"><p class="music-choice-label" id="musicChoiceLabel" role="status"></p><div class="music-picker-controls"><button class="link" id="musicSearchToggle" type="button">Search Apple Music</button><button class="link" id="musicClear" type="button">Clear</button></div><div class="music-search" id="musicSearch" hidden>'+field('Song or artist','musicQuery')+'<button class="solid" id="musicSearchButton" type="button">Search</button><p id="musicSearchStatus" role="status" aria-live="polite"></p><div id="musicResults" class="music-results"></div></div></div>'+field('Photo (optional, private)','upload','','file')+'<label><input type="checkbox" id="removePhoto"> Remove existing photo</label>'+submit+'</form>');
+ $('musicChoice').value=savedMusic?APPLE_MUSIC_PREFIX+JSON.stringify(savedMusic):'';
+ $('musicChoiceLabel').textContent=savedMusic?'Selected from Apple Music.':'';
+ $('upload').accept='image/jpeg,image/png,image/webp';$('title').required=true;$('title').maxLength=100;$('date').required=true;
+ $('music').oninput=()=>{if($('musicChoice').value){$('musicChoice').value='';$('musicChoiceLabel').textContent=''}};
+ $('musicClear').onclick=()=>{$('music').value='';$('musicChoice').value='';$('musicChoiceLabel').textContent=''};
+ $('musicSearchToggle').onclick=()=>{const search=$('musicSearch');search.hidden=!search.hidden;if(!search.hidden)$('musicQuery').focus()};
+ const searchButton=$('musicSearchButton'),searchStatus=$('musicSearchStatus'),results=$('musicResults');
+ async function searchMusic(){
+  const term=$('musicQuery').value.trim();
+  if(term.length<2){searchStatus.textContent='Enter at least two characters.';return}
+  searchButton.disabled=true;searchButton.setAttribute('aria-busy','true');searchStatus.textContent='Searching Apple Music…';results.replaceChildren();
+  try{
+   const url=new URL('https://itunes.apple.com/search');url.searchParams.set('term',term);url.searchParams.set('entity','song');url.searchParams.set('limit','8');
+   const response=await fetch(url);if(!response.ok)throw Error(`Apple Music search failed (${response.status}). Please try again.`);
+   const data=await response.json();if(!Array.isArray(data.results))throw Error('Apple Music returned an unexpected response. Please try again.');
+   const tracks=data.results.filter(track=>track.kind==='song'&&typeof track.trackName==='string'&&typeof track.artistName==='string'&&isAppleMusicUrl(track.trackViewUrl)).slice(0,8);
+   if(!tracks.length){searchStatus.textContent='No songs found. Try a different search.';return}
+   searchStatus.textContent='Choose a song, or open it in Apple Music.';
+   for(const track of tracks){
+    const row=document.createElement('div'),select=document.createElement('button'),copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small'),artwork=appleArtworkUrl(track.artworkUrl100);
+    row.className='music-result';select.type='button';select.className='music-result-pick';copy.className='music-result-copy';title.className='music-result-title';title.textContent=track.trackName;meta.className='music-result-meta';meta.textContent=track.artistName+(track.collectionName?' · '+track.collectionName:'');copy.append(title,meta);
+    if(artwork){const image=document.createElement('img');image.src=artwork;image.alt='';image.loading='lazy';select.append(image)}
+    select.append(copy);select.onclick=()=>{const song={trackId:String(track.trackId||''),title:track.trackName,artist:track.artistName,album:track.collectionName||'',url:track.trackViewUrl};$('musicChoice').value=APPLE_MUSIC_PREFIX+JSON.stringify(song);$('music').value=`${song.title} — ${song.artist}`;$('musicChoiceLabel').textContent='Selected from Apple Music.';$('musicSearch').hidden=true;results.replaceChildren();searchStatus.textContent='Song selected.'};
+    const link=document.createElement('a');link.className='link music-result-link';link.href=track.trackViewUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Apple Music';row.append(select,link);results.append(row);
+   }
+  }catch(error){searchStatus.textContent=error.message||'Could not search Apple Music. Please try again.'}
+  finally{searchButton.disabled=false;searchButton.removeAttribute('aria-busy')}
+ }
+ searchButton.onclick=searchMusic;
+ $('musicQuery').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();searchMusic()}};
+ wireForm(async()=>{const row={owner:user.id,title:$('title').value.trim(),date:$('date').value,color:$('color').value,body:$('body').value,location:formatLocation($('loc').value),music:$('musicChoice').value||$('music').value.trim(),photo:$('removePhoto').checked?null:e.photo||null};if(!row.title)throw Error('Enter a title.');if($('upload').files[0])row.photo=await photo($('upload').files[0]);if(e.id)await query(db.from('iro_entries').update(row).eq('id',e.id));else await query(db.from('iro_entries').insert(row));period=row.date.slice(0,7);$('modal').close();await visit(current)});
+}
+async function openEntry(e){
+ const privateView=own(),location=formatLocation(e.location),body=String(e.body||''),song=parseAppleMusic(e.music),rawMusic=String(e.music||'').trim();
+ const musicMarkup=song?`<a class="music-track-link" href="${esc(song.url)}" target="_blank" rel="noopener noreferrer">${esc(song.title)} — ${esc(song.artist)}</a><small class="music-source">Apple Music</small>`:esc(rawMusic);
+ const details=[['Location',location?esc(location):''],['Music',musicMarkup]].filter(([,value])=>value).map(([label,value])=>`<div class="entry-detail"><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+ show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}${details?`<dl class="entry-details">${details}</dl>`:''}${e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':''}<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>');
+ if(privateView){$('editMemory').onclick=()=>edit(e);$('bookmark').onclick=run(async()=>{await query(db.from('iro_entries').update({starred:!e.starred}).eq('id',e.id));e.starred=!e.starred;await openEntry(e)});$('deleteMemory').onclick=()=>confirmDeleteEntry(e)}
+ let stars;
+ try{stars=await query(db.from('iro_stars').select('person').eq('entry',e.id))}
+ catch(error){if($('reactions')){$('reactions').textContent='Could not load stars.';$('react').removeAttribute('aria-busy')}throw error}
+ if(!$('reactions'))return;
+ $('reactions').textContent=stars.length+' public stars';
+ const mine=stars.some(s=>s.person===user?.id);
+ $('react').textContent=mine?'★ Remove my star':'☆ Leave a star';$('react').disabled=false;$('react').removeAttribute('aria-busy');
+ $('react').onclick=run(async()=>{if(!user)return login();await query(mine?db.from('iro_stars').delete().eq('entry',e.id).eq('person',user.id):db.from('iro_stars').insert({entry:e.id,person:user.id}));await openEntry(e)});
+}
 function confirmDeleteEntry(e){if(!own())return;show(`<h2>Delete memory?</h2><p>Delete “${esc(e.title)}” permanently? This also removes its star reactions. This cannot be undone.</p><form id="form"><p id="formError" role="alert"></p><button class="solid danger" type="submit">Delete memory</button> <button class="link" type="button" id="cancelDelete">Cancel</button></form>`);$('cancelDelete').onclick=()=>$('modal').close();wireForm(async()=>{await query(db.rpc('iro_delete_entry',{entry_id:e.id}));$('modal').close();await visit(current)})}
 async function refresh(){profiles=await query(db.from('iro_profiles').select('*').order('name').limit(500));$('auth').textContent=user?'Sign out':'Create my space';renderPeople()}
 function renderPeople(){const q=$('search').value.toLowerCase();$('people').innerHTML='';for(const p of profiles.filter(p=>(p.name+' '+p.location+' '+p.id).toLowerCase().includes(q))){const b=document.createElement('button');b.className='friend';b.innerHTML=`<i style="background:${esc(p.color)}"></i>${esc(formatName(p.name))}<small>${esc(formatLocation(p.location))}</small>`;b.onclick=run(()=>visit(p.id));$('people').append(b)}}
