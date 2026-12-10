@@ -199,6 +199,10 @@ h1 span{color:var(--text-hero-highlight)}
 footer{margin-top:30px;padding:22px 0;border-top:1px solid var(--green);display:flex;justify-content:space-between;font-size:10px;color:var(--text-footer)}
 .notice{font-size:11px;line-height:1.7;color:var(--text-notice)}
 dialog{border:1px solid var(--green);background:var(--bg);width:min(460px,92vw);max-height:90vh;overflow:auto;padding:28px;color:var(--text-dialog)}
+dialog.memory-open{overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--text-neutral) transparent;scrollbar-gutter:stable}
+dialog.memory-open::-webkit-scrollbar{width:8px}
+dialog.memory-open::-webkit-scrollbar-track{background:transparent}
+dialog.memory-open::-webkit-scrollbar-thumb{background:var(--text-neutral);border:2px solid var(--bg);border-radius:8px}
 dialog::backdrop{background:#24233666;backdrop-filter:blur(6px)}
 dialog h2{font-size:32px;font-weight:400;letter-spacing:-1px}
 #modal .signin-form .signin-note,#modal .signin-form #formError{font-size:10px;line-height:1.5}
@@ -459,7 +463,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notice(s){$('status').textContent=s}
 async function query(p){const r=await p;if(r.error)throw r.error;return r.data}
 function run(fn){return async(...args)=>{const button=args[0]?.currentTarget instanceof HTMLButtonElement?args[0].currentTarget:null;if(button?.disabled)return;if(button){button.disabled=true;button.setAttribute('aria-busy','true')}try{await fn(...args)}catch(e){notice(e.message||'Something went wrong. Try again.')}finally{if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy')}}}}
-function show(s){$('modalBody').innerHTML=s;if(!$('modal').open)$('modal').showModal()}
+function show(s){const modal=$('modal');modal.classList.remove('memory-open');$('modalBody').innerHTML=s;if(!modal.open)modal.showModal()}
 function field(label,id,value='',type='text'){return `<label class="form-label">${label}<input class="field" id="${id}" type="${type}" value="${esc(value)}"></label>`}
 function area(label,id,value=''){return `<label class="form-label">${label}<textarea class="field" id="${id}">${esc(value)}</textarea></label>`}
 function wireForm(fn){$('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;b.setAttribute('aria-busy','true');try{await fn()}catch(err){$('formError').textContent=err.message}finally{b.disabled=false;b.removeAttribute('aria-busy')}}}
@@ -541,6 +545,7 @@ async function openEntry(e){
  const musicMarkup=song?`<a class="music-track-link" href="${esc(song.url)}" target="_blank" rel="noopener noreferrer">${esc(song.title)} — ${esc(song.artist)}</a><small class="music-source">Apple Music</small>`:esc(rawMusic);
  const details=[...(privateView&&location?[['Location',esc(location)]]:[]),...(musicMarkup&&(privateView||friendView)?[['Music',musicMarkup]]:[])].map(([label,value])=>`<div class="entry-detail"><dt>${label}</dt><dd>${value}</dd></div>`).join('');
  show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}`:'')+((privateView||friendView)&&details?`<dl class="entry-details">${details}</dl>`:'')+((privateView||friendView)&&e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':'')+(privateView?`<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>');
+ $('modal').classList.add('memory-open');
  if(privateView){$('editMemory').onclick=()=>edit(e);$('bookmark').onclick=run(async()=>{await query(db.from('iro_entries').update({starred:!e.starred}).eq('id',e.id));e.starred=!e.starred;await openEntry(e)});$('deleteMemory').onclick=()=>confirmDeleteEntry(e)}
  let stars;
  try{stars=await query(db.from('iro_stars').select('person').eq('entry',e.id))}
