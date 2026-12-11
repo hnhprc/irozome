@@ -17,7 +17,7 @@ Page colors: edit --bg, --ink, --pink, and --green below.
 /* EDIT SETTINGS HERE. Never put secret/service_role keys in this file. */
 const CONFIG={url:'https://npmntqmjmfubugotlsha.supabase.co',key:'sb_publishable_GUBCpVRuA0RCYpqwa5M7TQ_Ibi3Qvri',siteURL:'https://hnhprc.github.io/irozome/',starMinSeconds:4,starMaxSeconds:12,refreshSeconds:30,maxUploadMB:8,fontPreview:false};
 // EDIT COPY below and in HTML markup. CSS presets are near the top of index.html.
-const ABOUT=[['IROZOME','A personal color archive.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, ★, 3, and C. Where 3 and C represents third culture. The overlapping lines reflect how different cultures and experiences shape who we are. The star is a small reference to the moments you want to keep.','mark'],[
+const ABOUT=[['IROZOME','a personal color archive.'],['Color & Culture','色 (iro) means color: both the shades you choose and your own mix of background, taste, and perspective. 染め (zome) means dyeing. Irozome takes inspiration from third culture, the identity you build between cultures and places. The logo brings together 色, ★, 3, and C. Where 3 and C represents third culture. The overlapping lines reflect how different cultures and experiences shape who we are. The star is a small reference to the moments you want to keep.','mark'],[
   "What is shared",
   [
     [
@@ -279,6 +279,7 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 .about-content .graphic-logo{width:100px;height:135px}.about-content p{font-size:12px;color:var(--text-body)}
 .about-intro{margin:36px 0 14px}
 .about-content .about-intro h2{margin:0 0 6px;font-size:30px;font-weight:400;line-height:1.3;font-family:Helvetica,Arial,sans-serif!important;letter-spacing:-.7px;color:var(--text-studio-page-heading)}
+.about-content .about-intro .about-intro-tagline{font-family:"Andale Mono",monospace!important;font-size:28px}
 .about-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(52px,8vw,96px) clamp(32px,5vw,68px);align-items:start;padding:46px 12px 64px}
 .about-card{position:relative;left:var(--scatter-x);top:var(--scatter-y);min-width:0;z-index:0}
 .about-card:hover,.about-card[open],.about-card:focus-within{z-index:2}
@@ -629,7 +630,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(trailFr
 function renderAbout(){
  const stars=['✦','✧','★','☆'];
  const [intro,...sections]=ABOUT;
- const introTitle=`${intro[0]}: ${intro[1].replace(/\.$/,'').replace(/\b[a-z]/g,letter=>letter.toUpperCase())}`;
+ const introTagline=intro[1].replace(/\.$/,'');
  for(let i=sections.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sections[i],sections[j]]=[sections[j],sections[i]]}
  const mobile=matchMedia('(max-width:600px)').matches;
  const cards=sections.map(([heading,content,kind])=>{
@@ -646,7 +647,7 @@ function renderAbout(){
   const x=Math.round(Math.random()*(mobile?16:48)-(mobile?8:24)),y=Math.round(Math.random()*40-20);
   return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
  }).join('');
- return `<div class="about-intro"><h2>${esc(introTitle)}</h2></div><div class="about-board">${cards}</div>`;
+ return `<div class="about-intro"><h2>${esc(intro[0])}:<br><span class="about-intro-tagline">${esc(introTagline)}</span></h2></div><div class="about-board">${cards}</div>`;
 }
 function wireAbout(){
  for(const card of $('about').querySelectorAll('.about-card')){
