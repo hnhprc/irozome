@@ -419,7 +419,8 @@ body:has(#landing:not([hidden]))>main{position:relative;z-index:1;width:100%;max
 body:has(#landing:not([hidden])) main>.controls:first-child{display:none}
 body:has(#landing:not([hidden])) #status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body:has(#landing:not([hidden])) #landing{position:relative;min-height:100vh;min-height:100svh;padding:0}
-body:has(#landing:not([hidden])) #landing h1{position:absolute;left:10.2vw;top:62vh;margin:0;font:400 clamp(34px,5vw,40px)/1.12 "Helvetica Neue",Arial,sans-serif!important;letter-spacing:-1.8px;color:#ed3ad0}
+body:has(#landing:not([hidden])) .landing-copy{position:absolute;left:10.2vw;top:62vh;display:flex;flex-direction:column;align-items:flex-start;gap:42px}
+body:has(#landing:not([hidden])) #landing h1{margin:0;font:400 clamp(34px,5vw,40px)/1.12 "Helvetica Neue",Arial,sans-serif!important;letter-spacing:-1.8px;color:#ed3ad0}
 body:has(#landing:not([hidden])) .brand{position:absolute;top:24.8vh;left:7.5vw;min-height:0;padding:0;pointer-events:none;transform:rotate(-9deg);z-index:2}
 body:has(#landing:not([hidden])) .brand>#logoCanvas{width:min(55vw,420px)!important;height:auto!important;aspect-ratio:1}
 body:has(#landing:not([hidden])) .brand>.graphic-logo,
@@ -441,19 +442,19 @@ body:has(#landing:not([hidden])) header nav .link:nth-child(2){left:71vw;top:69v
 body:has(#landing:not([hidden])) header nav .link:nth-child(3){left:55vw;top:15vh;transform:rotate(16deg)}
 body:has(#landing:not([hidden])) header nav .link:nth-child(4){right:8vw;top:31vh;transform:rotate(-48deg)}
 body:has(#landing:not([hidden])) #aboutNav{right:8vw;top:7vh}
-body:has(#landing:not([hidden])) #landing .solid{position:absolute;left:11.2vw;top:74vh;padding:12px 20px;border:0;border-radius:24px;background:#00e9df;color:#245b59;font:11px "Andale Mono",monospace;letter-spacing:.08em;transform:rotate(17deg)}
+body:has(#landing:not([hidden])) #landing .solid{padding:12px 20px;border:0;border-radius:24px;background:#00e9df;color:#245b59;font:11px "Andale Mono",monospace;letter-spacing:.08em;transform:rotate(17deg)}
 body:has(#landing:not([hidden])) #landing .link{position:absolute;left:28.5vw;top:84.5vh;padding:5px 0;color:#606060;font:11px "Andale Mono",monospace;letter-spacing:.03em}
 body:has(#landing:not([hidden])) footer{position:absolute;left:5%;right:5%;bottom:40px;margin:0;padding:14px 0 0;border-top:1px solid #00e9df;color:#ff0019;font:8px "Andale Mono",monospace;z-index:2}
 @media(max-width:600px){
  body:has(#landing:not([hidden])) .brand{left:6vw;top:27vh}
  body:has(#landing:not([hidden])) .brand>#logoCanvas{width:53vw!important}
  body:has(#landing:not([hidden])) #landingMascot{top:44vh;right:4vw;width:38vw}
- body:has(#landing:not([hidden])) #landing h1{left:10vw;top:63vh;font-size:clamp(28px,7vw,36px)}
+ body:has(#landing:not([hidden])) .landing-copy{left:10vw;top:63vh;gap:42px}
+ body:has(#landing:not([hidden])) #landing h1{font-size:clamp(28px,7vw,36px)}
  body:has(#landing:not([hidden])) header nav .link:nth-child(1){left:54vw;top:81vh}
  body:has(#landing:not([hidden])) header nav .link:nth-child(2){left:auto;right:18vw;top:70vh}
  body:has(#landing:not([hidden])) header nav .link:nth-child(3){left:54vw;top:16vh}
  body:has(#landing:not([hidden])) header nav .link:nth-child(4){right:8vw;top:32vh}
- body:has(#landing:not([hidden])) #landing .solid{left:11vw;top:77vh}
  body:has(#landing:not([hidden])) #landing .link{left:29vw;top:85vh}
 }
 @media(prefers-reduced-motion:reduce){body:has(#landing:not([hidden])) #landingMascot{animation:none}}
@@ -469,7 +470,7 @@ body:has(#landing:not([hidden])) footer{position:absolute;left:5%;right:5%;botto
 </nav><button class="link" id="aboutNav" style="color:var(--text-about-navigation);font-family:'Andale Mono',monospace">about</button>
 </header>
 <main><div class="controls"><button class="solid" id="auth">Create my space</button><button class="link" id="friendsButton">Friends</button></div><p id="status" role="status" aria-busy="true">Loading…</p>
-<section id="landing" hidden><h1>Memories,<br>in colors.</h1><button class="solid" id="start">Create my space</button> <button class="link" id="browse">Browse spaces</button></section><section id="profile" hidden><div class="hero" id="hero"><div class="small">hello, it's</div><h1><span id="name"></span>,<br>in colors.</h1><p id="location"></p><p class="subtitle" id="profileBio"></p></div><button class="link" id="editProfile">Edit profile</button><button class="link" id="friendAction">Add friend</button><div class="home-image"><img id="homeImage" alt="Public home image" hidden></div><div class="cover-controls"><button class="link" id="chooseCover">Choose home image</button><button class="link" id="removeCover" aria-label="Remove home image" title="Remove home image">×</button></div><div class="controls"><div class="profile-tabs"><div class="toggle"><button id="owner">My memories</button><button id="visitor">Public preview</button></div><button class="profile-tab" id="iroiroTab">iroiro</button></div></div><label class="form-label">Month <input type="month" id="period"></label><div id="board" class="board"></div><h2>Monthly color</h2><div id="palette" class="palette"></div></section>
+<section id="landing" hidden><div class="landing-copy"><h1>Memories,<br>in colors.</h1><button class="solid" id="start">Create my space</button></div><button class="link" id="browse">Browse spaces</button></section><section id="profile" hidden><div class="hero" id="hero"><div class="small">hello, it's</div><h1><span id="name"></span>,<br>in colors.</h1><p id="location"></p><p class="subtitle" id="profileBio"></p></div><button class="link" id="editProfile">Edit profile</button><button class="link" id="friendAction">Add friend</button><div class="home-image"><img id="homeImage" alt="Public home image" hidden></div><div class="cover-controls"><button class="link" id="chooseCover">Choose home image</button><button class="link" id="removeCover" aria-label="Remove home image" title="Remove home image">×</button></div><div class="controls"><div class="profile-tabs"><div class="toggle"><button id="owner">My memories</button><button id="visitor">Public preview</button></div><button class="profile-tab" id="iroiroTab">iroiro</button></div></div><label class="form-label">Month <input type="month" id="period"></label><div id="board" class="board"></div><h2>Monthly color</h2><div id="palette" class="palette"></div></section>
 <section id="about" class="about-content" hidden></section><section id="worlds" hidden><h2>People</h2><input class="field" id="search" placeholder="Search people" aria-label="Search people"><div class="friends" id="people" style="flex-wrap:wrap;gap:20px;justify-content:flex-start"></div></section><footer>irozo.me ₊˚⊹⋆ 色染め</footer></main><dialog id="modal"><button class="close" id="close" aria-label="Close">×</button><div id="modalBody"></div><div id="modalScrollbar" role="scrollbar" tabindex="0" aria-label="Dialog content scroll position" aria-controls="modalBody" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="modalScrollbarThumb" aria-hidden="true"></div></div></dialog><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=window.supabase?.createClient(CONFIG.url,CONFIG.key);let user=null,profiles=[],current=null,entries=[],preview=false,period=new Date().toISOString().slice(0,7),generation=0;
