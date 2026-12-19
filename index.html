@@ -457,16 +457,25 @@ body:has(#landing:not([hidden])) #landing .solid{padding:12px 20px;border:0;bord
 body:has(#landing:not([hidden])) #landing .link{position:absolute;left:28.5vw;top:84.5vh;padding:5px 0;color:#606060;font:11px "Andale Mono",monospace;letter-spacing:.03em}
 body:has(#landing:not([hidden])) footer{position:absolute;left:5%;right:5%;bottom:40px;margin:0;padding:14px 0 0;border-top:1px solid #00e9df;color:#ff0019;font:8px "Andale Mono",monospace;z-index:2}
 @media(max-width:600px){
- body:has(#landing:not([hidden])) .brand{left:6vw;top:27vh}
- body:has(#landing:not([hidden])) .brand>#logoCanvas{width:53vw!important}
- body:has(#landing:not([hidden])) #landingMascot{top:44vh;right:4vw;width:38vw}
- body:has(#landing:not([hidden])) .landing-copy{left:10vw;top:63vh;gap:42px}
- body:has(#landing:not([hidden])) #landing h1{font-size:clamp(28px,7vw,36px)}
- body:has(#landing:not([hidden])) header nav .link:nth-child(1){left:54vw;top:81vh}
- body:has(#landing:not([hidden])) header nav .link:nth-child(2){left:auto;right:18vw;top:70vh}
- body:has(#landing:not([hidden])) header nav .link:nth-child(3){left:54vw;top:16vh}
- body:has(#landing:not([hidden])) header nav .link:nth-child(4){right:8vw;top:32vh}
- body:has(#landing:not([hidden])) #landing .link{left:29vw;top:85vh}
+ body:has(#landing:not([hidden]))>header{height:100svh}
+ body:has(#landing:not([hidden]))>main{display:flex;flex-direction:column;min-height:100svh}
+ body:has(#landing:not([hidden])) .brand{left:5vw;top:14svh}
+ body:has(#landing:not([hidden])) .brand>#logoCanvas{width:48vw!important}
+ body:has(#landing:not([hidden])) #landingMascot{top:20svh;right:5vw;width:34vw}
+ body:has(#landing:not([hidden])) .landing-stars span:nth-child(1){top:10svh;left:9vw;font-size:18px}
+ body:has(#landing:not([hidden])) .landing-stars span:nth-child(2){top:12svh;left:44vw;font-size:20px}
+ body:has(#landing:not([hidden])) .landing-stars span:nth-child(3){top:10svh;left:78vw;font-size:38px}
+ body:has(#landing:not([hidden])) .landing-stars span:nth-child(4){top:36svh;left:84vw;font-size:26px}
+ body:has(#landing:not([hidden])) header nav{display:flex;position:absolute;top:max(14px,env(safe-area-inset-top));left:5vw;right:21vw;flex-wrap:nowrap;justify-content:space-between;gap:2px}
+ body:has(#landing:not([hidden])) header nav .link{position:static;transform:none;padding:5px 0;font-size:clamp(9px,2.5vw,10px);letter-spacing:.01em;white-space:nowrap}
+ body:has(#landing:not([hidden])) header nav .link:nth-child(n){transform:none}
+ body:has(#landing:not([hidden])) #aboutNav{right:5vw;top:max(14px,env(safe-area-inset-top));font-size:clamp(9px,2.5vw,10px);letter-spacing:.01em}
+ body:has(#landing:not([hidden])) #landing{display:flex;flex:1;flex-direction:column;align-items:flex-start;min-height:0;padding:clamp(270px,42svh,350px) 10vw 24px}
+ body:has(#landing:not([hidden])) .landing-copy{position:static;gap:22px;width:100%}
+ body:has(#landing:not([hidden])) #landing h1{font-size:clamp(28px,8vw,36px)}
+ body:has(#landing:not([hidden])) #landing .solid{align-self:flex-start;transform:none}
+ body:has(#landing:not([hidden])) #landing .link{position:static;align-self:center;margin-top:18px;padding:5px 0}
+ body:has(#landing:not([hidden])) footer{position:relative;left:auto;right:auto;bottom:auto;width:90%;margin:0 auto;padding:14px 0 20px}
 }
 @media(prefers-reduced-motion:reduce){body:has(#landing:not([hidden])) #landingMascot{animation:none}}
 body:has(#about:not([hidden])) #about{max-width:none;min-height:calc(100svh - 170px);padding:0}
