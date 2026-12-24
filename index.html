@@ -483,6 +483,35 @@ body:has(#about:not([hidden])) .brand{visibility:hidden}
 body:has(#about:not([hidden])) .about-content .about-panel{margin:14px auto 0;text-align:left}
 body:has(#about:not([hidden])) main>.controls:first-child{display:none!important}
 body:has(#about:not([hidden])) #status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body:has(#about:not([hidden])) header{padding:14px 3.5%}
+body:has(#about:not([hidden])) header nav{position:absolute;left:5%;top:68px;gap:28px}
+body:has(#about:not([hidden])) #aboutNav{position:absolute;right:3.5%;top:57px;border:2px solid var(--pink);padding:8px 12px;font-size:14px;line-height:1}
+body:has(#about:not([hidden])) main{padding-top:0}
+body:has(#about:not([hidden])) .about-board{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:calc(100svh - 170px);padding:142px 0 40px}
+body:has(#about:not([hidden])) .about-intro{gap:82px;padding:0}
+body:has(#about:not([hidden])) .about-hero-art{gap:65px}
+body:has(#about:not([hidden])) .about-wordmark-window{flex-basis:330px;height:112px}
+body:has(#about:not([hidden])) .about-wordmark-window canvas{display:none}
+body:has(#about:not([hidden])) .about-wordmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-8deg);font-family:"Helvetica Neue",Arial,sans-serif;font-size:58px;font-style:italic;font-weight:800;line-height:1;letter-spacing:-7px;color:var(--logo-color);white-space:nowrap;text-shadow:1px 0 var(--logo-color),-1px 0 var(--logo-color)}
+body:has(#about:not([hidden])) .about-hero-art .about-mascot{width:110px}
+body:has(#about:not([hidden])) .about-content .about-intro h2{font-size:26px;letter-spacing:.08em;color:var(--text-body)}
+body:has(#about:not([hidden])) .about-tabs{display:grid;grid-template-columns:repeat(2,minmax(160px,220px));justify-content:center;column-gap:32px;row-gap:24px;width:520px;max-width:94vw;margin-top:120px}
+body:has(#about:not([hidden])) .about-card{text-align:center;left:0;top:0}
+body:has(#about:not([hidden])) .about-card summary{font-size:20px;line-height:1.4;color:#ff66b8}
+body:has(#about:not([hidden])) .about-card summary:hover,body:has(#about:not([hidden])) .about-card[open] summary{color:var(--pink)}
+body:has(#about:not([hidden])) .about-panel{position:absolute;left:50%;width:min(420px,88vw);transform:translateX(-50%);margin-top:12px;padding:14px 18px;background:var(--bg);border:1px solid var(--pink);box-shadow:0 8px 20px #60606018;text-align:left}
+@media(max-width:600px){
+ body:has(#about:not([hidden])) header{padding:12px 5%}
+ body:has(#about:not([hidden])) header nav{gap:12px}
+ body:has(#about:not([hidden])) #aboutNav{padding:7px 9px;font-size:12px}
+ body:has(#about:not([hidden])) .about-board{min-height:calc(100svh - 120px);padding:90px 0 30px}
+ body:has(#about:not([hidden])) .about-wordmark-window{flex-basis:54vw;height:82px}
+ body:has(#about:not([hidden])) .about-wordmark-window canvas{width:290px!important}
+ body:has(#about:not([hidden])) .about-hero-art .about-mascot{width:94px}
+ body:has(#about:not([hidden])) .about-content .about-intro h2{font-size:18px}
+ body:has(#about:not([hidden])) .about-tabs{grid-template-columns:repeat(2,minmax(120px,1fr));width:92vw;column-gap:12px;row-gap:18px;margin-top:36px}
+ body:has(#about:not([hidden])) .about-card summary{font-size:16px}
+}
 @media(prefers-reduced-motion:reduce){.about-hero-art .about-mascot{animation:none}}
 </style><div id="stardust" aria-hidden="true"></div><canvas id="trail" aria-hidden="true"></canvas>
 <header>
@@ -493,6 +522,8 @@ body:has(#about:not([hidden])) #status{position:absolute!important;width:1px;hei
 <nav>
 <button class="link" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">people</button>
+<button class="link" id="paletteNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">palette</button>
+<button class="link" id="postcardsNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">postcards</button>
 </nav><button class="link" id="aboutNav" style="color:var(--text-about-navigation);font-family:'Andale Mono',monospace">about</button>
 </header>
 <main><div class="controls"><button class="solid" id="auth">Create my space</button><button class="link" id="friendsButton">Friends</button></div><p id="status" role="status" aria-busy="true">Loading…</p>
@@ -711,8 +742,6 @@ function renderAbout(){
  const stars=['✦','✧','★','☆'];
  const [intro,...sections]=ABOUT;
  const introTagline=intro[1].replace(/\.$/,'');
- for(let i=sections.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sections[i],sections[j]]=[sections[j],sections[i]]}
- const mobile=matchMedia('(max-width:600px)').matches;
  const cards=sections.map(([heading,content,kind])=>{
   let description;
   if(!Array.isArray(content))description=(kind==='mark'?'<img class="about-mark" src="irozome-logo.svg" alt="Irozome logo">':'')+'<p>'+esc(content)+'</p>';
@@ -724,11 +753,9 @@ function renderAbout(){
     '<span><strong>'+esc(label)+'</strong>'+ (kind==='stars'?' ('+esc(text)+')':'. '+esc(text))+'</span></li>'
    ).join('')+'</'+tag+'>';
   }
-  const x=Math.round(Math.random()*(mobile?24:72)-(mobile?12:36)),y=Math.round(Math.random()*12-6);
-  return `<details class="about-card" style="--scatter-x:${x}px;--scatter-y:${y}px"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
+  return `<details class="about-card"><summary>${esc(heading)}</summary><div class="about-panel">${description}</div></details>`;
  });
- const split=Math.ceil(cards.length/2);
- return `<div class="about-board"><div class="about-tabs about-top-tabs">${cards.slice(0,split).join('')}</div><div class="about-intro"><div class="about-hero-art"><div class="about-wordmark-window"><canvas id="aboutLogoCanvas" width="96" height="96" aria-hidden="true"></canvas></div><img class="about-mascot" src="irozome%20new.png" alt="Irozome mascot"></div><h2><span class="about-intro-tagline">${esc(introTagline)}</span></h2></div><div class="about-tabs about-bottom-tabs">${cards.slice(split).join('')}</div></div>`;
+ return `<div class="about-board"><div class="about-intro"><div class="about-hero-art"><div class="about-wordmark-window"><span class="about-wordmark" aria-hidden="true">irozome</span><canvas id="aboutLogoCanvas" width="96" height="96" aria-hidden="true"></canvas></div><img class="about-mascot" src="irozome%20new.png" alt="Irozome mascot"></div><h2><span class="about-intro-tagline">${esc(introTagline)}</span></h2></div><div class="about-tabs">${cards.join('')}</div></div>`;
 }
 function wireAbout(){
  const brandLogo=$('logoCanvas'),aboutLogo=$('aboutLogoCanvas');
@@ -814,10 +841,9 @@ const STUDIO_SETTINGS = {cursorMovement:14,cursorRadius:250,matchDistance:35,def
 const studioState={page:null,token:0,canvas:null,zine:[],months:[],year:false,date:new Date().toISOString().slice(0,7),mail:[]};
 const studio=document.createElement('section');studio.id='studio';studio.hidden=true;
 document.querySelector('main footer').before(studio);
-for(const [page,label] of [['canvas',STUDIO_COPY.canvasNav],['mail',STUDIO_COPY.mailNav]]){
- const b=document.createElement('button');b.className='link';b.textContent=label;b.onclick=()=>navigateTo(page==='canvas'?'palette':'postcards');document.querySelector('header nav').append(b);
-}
 $('iroiroTab').onclick=()=>navigateTo('iroiro');
+$('paletteNav').onclick=()=>navigateTo('palette');
+$('postcardsNav').onclick=()=>navigateTo('postcards');
 function studioHide(){studio.hidden=true;studioState.page=null;++studioState.token;studio.replaceChildren()}
 // Leave the new pages when navigating back to existing site sections.
 const originalVisit=visit;visit=async function(...args){studioHide();return originalVisit(...args)};
