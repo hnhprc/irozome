@@ -484,17 +484,16 @@ body:has(#about:not([hidden])) .about-content .about-panel{margin:14px auto 0;te
 body:has(#about:not([hidden])) main>.controls:first-child{display:none!important}
 body:has(#about:not([hidden])) #status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body:has(#about:not([hidden])) header{padding:14px 3.5%}
-body:has(#about:not([hidden])) header{position:absolute;top:0;left:0;right:0}
 body:has(#about:not([hidden])) header nav{position:absolute;left:5%;top:68px;gap:28px}
 body:has(#about:not([hidden])) #aboutNav{position:absolute;right:3.5%;top:57px;border:2px solid var(--pink);padding:8px 12px;font-size:14px;line-height:1}
-body:has(#about:not([hidden])) main{max-width:none;padding:0 3%}
-body:has(#about:not([hidden])) .about-board{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:calc(100svh - 170px);padding:129px 0 40px}
-body:has(#about:not([hidden])) .about-intro{width:100%;gap:clamp(70px,5.3vw,104px);padding:0}
-body:has(#about:not([hidden])) .about-hero-art{gap:clamp(16px,5vw,90px)}
-body:has(#about:not([hidden])) .about-wordmark-window{flex:0 1 56vw;min-width:0;height:auto;overflow:visible}
+body:has(#about:not([hidden])) main{padding-top:0}
+body:has(#about:not([hidden])) .about-board{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:calc(100svh - 170px);padding:80px 0 40px}
+body:has(#about:not([hidden])) .about-intro{width:100%;gap:36px;padding:0}
+body:has(#about:not([hidden])) .about-hero-art{gap:clamp(12px,3vw,32px)}
+body:has(#about:not([hidden])) .about-wordmark-window{flex:0 1 clamp(240px,48vw,390px);min-width:0;height:clamp(76px,12vw,112px);overflow:hidden}
 body:has(#about:not([hidden])) .about-wordmark-window canvas{position:relative;top:auto;left:auto;display:block;width:100%!important;height:auto!important;max-width:none;aspect-ratio:auto;transform:none;image-rendering:pixelated}
-body:has(#about:not([hidden])) .about-hero-art .about-mascot{flex:0 1 auto;width:32vw;height:auto;max-width:620px;object-fit:contain}
-body:has(#about:not([hidden])) .about-content .about-intro h2{font-size:clamp(28px,3.3vw,64px);letter-spacing:.08em;color:var(--text-body)}
+body:has(#about:not([hidden])) .about-hero-art .about-mascot{flex:0 1 auto;width:clamp(112px,20vw,180px);height:auto;object-fit:contain}
+body:has(#about:not([hidden])) .about-content .about-intro h2{font-size:clamp(19px,2.4vw,27px);letter-spacing:.04em;color:var(--text-studio-heading)}
 body:has(#about:not([hidden])) .about-tabs{display:grid;grid-template-columns:repeat(2,minmax(160px,220px));justify-content:center;column-gap:32px;row-gap:24px;width:520px;max-width:94vw;margin-top:70px}
 body:has(#about:not([hidden])) .about-card{text-align:center;left:0;top:0}
 body:has(#about:not([hidden])) .about-card summary{font-size:20px;line-height:1.4;color:#ff66b8}
@@ -504,7 +503,7 @@ body:has(#about:not([hidden])) .about-panel{position:absolute;left:50%;width:min
  body:has(#about:not([hidden])) header{padding:12px 5%}
  body:has(#about:not([hidden])) header nav{gap:12px}
  body:has(#about:not([hidden])) #aboutNav{padding:7px 9px;font-size:12px}
- body:has(#about:not([hidden])) .about-board{min-height:calc(100svh - 120px);padding:90px 0 30px}
+ body:has(#about:not([hidden])) .about-board{min-height:calc(100svh - 120px);padding:60px 0 30px}
  body:has(#about:not([hidden])) .about-intro{gap:24px}
  body:has(#about:not([hidden])) .about-wordmark-window{flex-basis:54vw;height:auto}
  body:has(#about:not([hidden])) .about-wordmark-window canvas{width:100%!important;height:auto!important}
