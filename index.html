@@ -500,6 +500,71 @@ body:has(#about:not([hidden])) .about-panel{position:absolute;left:50%;width:min
  body:has(#about:not([hidden])) .about-card summary{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.about-hero-art .about-mascot{animation:none}}
+</style><style>
+body:has(#studio[data-page="canvas"]:not([hidden])) main>.controls:first-child{display:none}
+#studio[data-page="canvas"] h1{font:500 clamp(38px,6vw,72px)/1.08 Helvetica,Arial,sans-serif!important;letter-spacing:-2px;color:var(--text-studio-page-heading)!important;margin:20px 0 8px;text-align:center}
+#studio[data-page="canvas"]>p:not(.sx-error){font:16px/1.6 var(--font-label);margin:0;text-align:center}
+#studio[data-page="canvas"] .sx-error{font-size:11px;min-height:1em}
+#studio .sx-canvas-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin:12px 0 0}
+#studio .sx-canvas-toolbar button{font:12px/1.5 var(--font-label);text-decoration:underline;text-underline-offset:3px}
+#studio .sx-canvas-toolbar .sx-account{font-size:10px;color:var(--text-notice)}
+#studio .sx-canvas-hint{text-align:center;font:12px var(--font-label);margin:10px 0 24px;color:var(--text-notice)}
+#studio .sx-circle-canvas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));column-gap:16px;row-gap:6px;align-items:start;padding:4px 0 30px}
+#studio .sx-circle-item{min-width:0;min-height:210px;display:flex;justify-content:center;align-items:flex-start}
+#studio .sx-theme-target{width:100%;min-height:196px;display:flex;flex-direction:column;align-items:center;padding:8px 10px 12px;text-align:center;transform:translate(var(--jitter-x,0),var(--jitter-y,0));transition:transform .15s ease}
+#studio .sx-theme-dot{width:84px;height:84px;flex:none;border-radius:50%;background:var(--theme-cover)}
+#studio .sx-theme-target:hover,#studio .sx-theme-target:focus-visible{transform:translate(var(--jitter-x,0),var(--jitter-y,0)) scale(1.035)}
+#studio .sx-theme-target:hover .sx-theme-dot,#studio .sx-theme-target:focus-visible .sx-theme-dot{outline:2px solid var(--text-studio-accent);outline-offset:3px}
+#studio .sx-theme-name{display:block;max-width:100%;margin-top:11px;font:12px/1.45 var(--font-label);overflow-wrap:anywhere;color:var(--text-body)}
+#studio .sx-theme-count{display:block;margin-top:3px;font:10px/1.4 var(--font-label);color:var(--text-notice)}
+#studio .sx-propose-target .sx-theme-dot{display:grid;place-items:center;background:var(--green);outline:3px solid var(--text-studio-accent);outline-offset:-3px;color:var(--text-studio-page-heading);font:32px/1 Arial,sans-serif}
+#studio .sx-propose-target .sx-theme-name{color:var(--text-studio-page-heading)}
+#studio .sx-window{width:min(720px,calc(100vw - 32px));max-width:none;max-height:min(86vh,760px);margin:auto;padding:0;overflow:hidden;border:0;border-radius:14px;background:#fff;color:var(--text-body);box-shadow:0 12px 35px #26352c2b}
+#studio .sx-window::backdrop{background:transparent}
+#studio .sx-window-bar{height:42px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;background:#e8e8e8;padding:0 7px}
+#studio .sx-window-close{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;padding:0}
+#studio .sx-window-close:focus-visible{outline:2px solid var(--text-studio-page-heading);outline-offset:1px}
+#studio .sx-window-close span{width:15px;height:15px;border-radius:50%;background:#ff0019}
+#studio .sx-window-title{grid-column:2;text-align:center;font:13px/1.2 var(--font-label);font-weight:600;color:#282828;overflow-wrap:anywhere;margin:0}
+#studio .sx-window-spacer{grid-column:3}
+#studio .sx-window-content{max-height:calc(min(86vh,760px) - 42px);overflow:auto;padding:20px 22px 18px;background:#fff}
+#studio .sx-palette-prompt{margin:0 0 10px;font:15px/1.5 var(--font-label);color:#333;white-space:pre-wrap}
+#studio .sx-sort-label{display:block;text-align:right;font:10px/1.3 var(--font-label);color:#777;margin:0 1px 8px}
+#studio .sx-color-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:5px}
+#studio .sx-color-swatch{display:block;width:100%;aspect-ratio:1.6;background:var(--swatch);padding:0;border:0}
+#studio .sx-color-swatch[aria-pressed="true"]{outline:2px solid var(--text-studio-page-heading);outline-offset:2px;z-index:1}
+#studio .sx-color-swatch:focus-visible{outline:2px solid var(--text-body);outline-offset:2px}
+#studio .sx-palette-empty{font:12px/1.5 var(--font-label);color:var(--text-notice);margin:16px 0 22px}
+#studio .sx-palette-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font:12px/1.5 var(--font-label)}
+#studio .sx-palette-actions button:first-child{color:var(--text-studio-page-heading);text-decoration:underline;text-underline-offset:3px}
+#studio .sx-palette-actions button:last-child{color:var(--text-notice);text-decoration:underline;text-underline-offset:3px}
+#studio .sx-contribution-detail{position:relative;margin:16px 0 0;padding-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:11px/1.5 var(--font-label);color:#4d4d4d}
+#studio .sx-contribution-detail strong{font-weight:600}
+#studio .sx-contribution-detail .sx-detail-dismiss{position:absolute;right:0;top:8px;font-size:10px;text-decoration:underline}
+#studio .sx-window-form{display:grid;grid-template-columns:1fr;gap:10px}
+#studio .sx-window-form .form-label{margin:0;font:11px/1.5 var(--font-label)}
+#studio .sx-window-form .field{background:#fff;border:1px solid #bbb;padding:9px}
+#studio .sx-window-form input[type=color]{height:38px;width:62px;margin:4px 0 0;padding:2px}
+#studio .sx-window-form textarea{height:70px;margin:4px 0 0;background:#fff;border:1px solid #bbb}
+#studio .sx-window-form .sx-form-actions{display:flex;gap:16px;margin-top:5px}
+#studio .sx-window-form .sx-form-actions button{font:12px var(--font-label);text-decoration:underline;text-underline-offset:3px}
+#studio .sx-window-form .sx-form-actions button[type=submit]{color:var(--text-studio-page-heading)}
+#studio .sx-window-form .sx-check-row{display:flex;align-items:center;gap:8px;font:11px/1.5 var(--font-label)}
+#studio .sx-window-note{font:11px/1.6 var(--font-label);color:var(--text-notice);margin:0}
+#studio .sx-window-secondary{margin-top:16px;font:11px/1.5 var(--font-label)}
+#studio .sx-window-secondary summary{cursor:pointer;color:var(--text-notice)}
+#studio .sx-window-secondary button{margin:8px 8px 0 0;color:var(--text-danger);text-decoration:underline}
+@media(max-width:600px){
+ #studio[data-page="canvas"] h1{font-size:clamp(34px,9vw,48px)}
+ #studio .sx-circle-canvas{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px;row-gap:5px}
+ #studio .sx-circle-item{min-height:164px}
+ #studio .sx-theme-target{min-height:154px;--jitter-x:0px!important;--jitter-y:0px!important}
+ #studio .sx-theme-dot{width:76px;height:76px}
+ #studio .sx-window{width:calc(100vw - 24px);max-height:90vh;border-radius:12px}
+ #studio .sx-window-content{max-height:calc(90vh - 42px);padding:16px 14px}
+ #studio .sx-color-chart{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#studio .sx-theme-target{transition:none}}
 </style><div id="stardust" aria-hidden="true"></div><canvas id="trail" aria-hidden="true"></canvas>
 <header>
 <div class="landing-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span></div>
@@ -811,7 +876,7 @@ const STUDIO_COPY = {
  canvasTitle:'palette', canvasIntro:'Pick a theme, invite people, add colors.',
  mailTitle:'color mail', mailIntro:'A color, a picture, a few words.',
  postcardTitle:'Wish you were here.', matchTitle:'Same shade, different day',
- emptyZine:'No memories for this period.', emptyCanvas:'Add the first color to this canvas.',
+ emptyZine:'No memories for this period.', emptyCanvas:'Add the first color.',
  emptyMail:'No postcards yet.',
  signIn:'Sign in to use these features.',
  setup:'Feature setup is incomplete. Contact the site owner.'
@@ -851,7 +916,7 @@ async function studioOpen(page){
  if(!user){notice(STUDIO_COPY.signIn);return login()}
  const token=++studioState.token;studioState.page=page;current=null;++generation;
  for(const id of ['profile','worlds','landing','about'])$(id).hidden=true;
- studio.hidden=false;studio.dataset.page=page;sxBase(STUDIO_COPY[page+'Title'],STUDIO_COPY[page+'Intro']);
+ studio.hidden=false;studio.dataset.page=page;sxBase(page==='canvas'?'make a palette together':STUDIO_COPY[page+'Title'],page==='canvas'?'Pick a theme. Add your color.':STUDIO_COPY[page+'Intro']);
  $('sx-content').textContent='Loading…';
  try{if(page==='zine')await sxZine(token);if(page==='canvas')await sxCanvases(token);if(page==='mail')await sxMailbox(token)}catch(e){if(token===studioState.token){$('sx-content').textContent='';sxError(e)}}
 }
@@ -886,27 +951,152 @@ function sxExport(){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='irozome-'+studioState.date+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-/* OUR MONTH: proposals are visible to signed-in users; canvases require a code. */
-async function sxCanvases(token){const [rooms,themes]=await Promise.all([query(db.from('iro_canvases').select('*').order('created_at',{ascending:false})),query(db.from('iro_themes').select('*').order('created_at',{ascending:false}).limit(100))]);if(token!==studioState.token)return;
- $('sx-content').innerHTML=`<div class="sx-canvas-layout"><div class="sx-canvas-side"><div class="sx-tools"><select id="sx-rooms" class="field" style="width:auto" aria-label="Your canvases"><option value="">Choose a canvas</option>${rooms.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select><button class="sx-btn" id="sx-canvas-refresh">Refresh</button></div><div class="sx-tools"><input id="sx-join-code" class="field" style="width:180px" placeholder="Join code" aria-label="Join code" maxlength="10"><button class="sx-btn" id="sx-join">Join</button></div><p class="sx-notice">Anyone with the code can join after signing in.</p><div id="sx-room"></div></div><aside class="sx-canvas-side"><div class="sx-theme-panel"><h2>Propose a theme</h2><form id="sx-propose">${field('Name','sx-theme-name')}${area('Prompt','sx-theme-prompt')}<p class="sx-notice">Signed-in users can see proposals; only members see canvas colors.</p><button class="sx-btn">Add proposal</button></form></div><div class="sx-theme-panel"><h2>Theme proposals</h2><div id="sx-theme-list" class="sx-list"></div></div></aside></div>`;
- $('sx-theme-name').required=true;$('sx-theme-name').maxLength=80;$('sx-theme-prompt').maxLength=240;
- $('sx-rooms').onchange=sxAction(async()=>{studioState.canvas=$('sx-rooms').value;await sxRoom(rooms.find(r=>r.id===studioState.canvas),token)});
- sxButton('sx-canvas-refresh',()=>studioOpen('canvas'));
- sxButton('sx-join',async()=>{studioState.canvas=await query(db.rpc('iro_join_canvas',{join_code:$('sx-join-code').value.trim()}));await studioOpen('canvas')});
- $('sx-propose').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await query(db.from('iro_themes').insert({owner:user.id,title:$('sx-theme-name').value.trim(),prompt:$('sx-theme-prompt').value.trim()}));await studioOpen('canvas')}catch(e){sxError(e)}finally{b.disabled=false}};
- for(const t of themes){const row=document.createElement('div');row.innerHTML=`<strong>${esc(t.title)}</strong><p class="sx-notice">${esc(t.prompt)}</p>`;const actions=document.createElement('div');actions.className='sx-proposal-actions';const b=document.createElement('button');b.className='sx-btn';b.textContent='Start canvas';b.onclick=sxAction(async()=>{studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:t.id}));await studioOpen('canvas')});actions.append(b);if(t.owner===user.id){if(rooms.some(room=>room.theme_id===t.id)){const hint=document.createElement('p');hint.className='sx-notice';hint.textContent='Delete its canvases first.';row.append(hint)}else{const del=document.createElement('button');del.className='link';del.textContent='Remove proposal';del.onclick=sxAction(async()=>{await query(db.rpc('iro_delete_theme_proposal',{target_theme_id:t.id}));await studioOpen('canvas')});actions.append(del)}}row.append(actions);$('sx-theme-list').append(row)}
- if(!themes.length)$('sx-theme-list').textContent='No themes yet. Add one above.';
- const r=rooms.find(r=>r.id===studioState.canvas)||rooms[0];if(r){studioState.canvas=r.id;$('sx-rooms').value=r.id;await sxRoom(r,token)}
+/* OUR MONTH: proposals are visible to signed-in users; canvas colors stay member-scoped. */
+function sxNormalizeHex(value){
+ const hex=String(value??'').trim();
+ if(/^#[\da-f]{3}$/i.test(hex))return '#'+hex.slice(1).split('').map(c=>c+c).join('').toUpperCase();
+ if(/^#[\da-f]{6}$/i.test(hex))return hex.toUpperCase();
+ throw Error('Enter a valid HEX color, such as #AABBCC.');
 }
-let sxRoomToken=0;
-async function sxRoom(room,token){const request=++sxRoomToken;if(!room){$('sx-room').replaceChildren();return}const [members,theme]=await Promise.all([query(db.from('iro_canvas_members').select('*').eq('canvas',room.id).order('joined_at')),room.owner===user.id||!room.theme_id?Promise.resolve(null):query(db.from('iro_themes').select('owner').eq('id',room.theme_id).maybeSingle())]);if(token!==studioState.token||request!==sxRoomToken)return;const own=members.find(m=>m.person===user.id),canDelete=room.owner===user.id||theme?.owner===user.id;
- $('sx-room').innerHTML=`<h2>${esc(room.title)}</h2><p>${esc(room.prompt)}</p><div class="sx-tools"><span class="sx-title">JOIN CODE / ${esc(room.code)}</span><button class="sx-btn" id="sx-copy-code">Copy code</button>${canDelete?'<button class="sx-btn danger" id="sx-delete-canvas">Delete canvas</button>':''}</div><div id="sx-member-grid" class="sx-grid"></div><p id="sx-member-detail" class="sx-notice" aria-live="polite">${members.some(m=>m.color)?'Select a color to see its note.':esc(STUDIO_COPY.emptyCanvas)}</p><form id="sx-contribute" class="sx-panel">${field('Color','sx-canvas-color',own?.color||STUDIO_SETTINGS.defaultColor,'color')}${field('Note','sx-canvas-note',own?.note||'')}<button class="sx-btn">Save color</button></form>`;
- $('sx-canvas-note').maxLength=160;
- if(canDelete)sxButton('sx-delete-canvas',async()=>{await query(db.rpc('iro_delete_canvas',{canvas_id:room.id}));studioState.canvas=null;await studioOpen('canvas')});
- sxButton('sx-copy-code',async()=>{try{await navigator.clipboard.writeText(room.code);$('sx-copy-code').textContent='Copied'}catch(e){$('sx-member-detail').textContent='Copy this code: '+room.code}});
- for(const m of members.filter(m=>m.color)){const p=sxProfile(m.person);$('sx-member-grid').append(sxTile(m.color,formatName(p.name)+' / '+formatLocation(p.location),()=>{$('sx-member-detail').textContent=formatName(p.name)+': '+(m.note||'A color for this theme.')}))}
- const grid=$('sx-member-grid');grid.onpointermove=e=>{if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const tile of grid.children){const r=tile.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy),a=Math.max(0,1-d/STUDIO_SETTINGS.cursorRadius)*STUDIO_SETTINGS.cursorMovement;tile.firstChild.style.transform=`translate(${dx/Math.max(d,1)*a}px,${dy/Math.max(d,1)*a}px)`}};grid.onpointerleave=()=>{for(const tile of grid.children)tile.firstChild.style.transform=''};
- $('sx-contribute').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await query(db.from('iro_canvas_members').update({color:$('sx-canvas-color').value,note:$('sx-canvas-note').value}).eq('canvas',room.id).eq('person',user.id));await sxRoom(room,token)}catch(e){sxError(e)}finally{b.disabled=false}};
+function sxSortedContributions(members){return members.filter(m=>m.color).map(member=>({member,hex:sxNormalizeHex(member.color)})).sort((a,b)=>parseInt(a.hex.slice(1),16)-parseInt(b.hex.slice(1),16)||String(a.member.joined_at||'').localeCompare(String(b.member.joined_at||''))||String(a.member.person).localeCompare(String(b.member.person)))}
+function sxCircleJitter(id){let n=0;for(const c of String(id||''))n=(n*31+c.charCodeAt(0))|0;return{x:(Math.abs(n)%41)-20,y:(Math.abs(n>>>7)%43)-21}}
+function sxWindow(title,content,opener){
+ const dialog=$('sx-window');
+ dialog.innerHTML=`<div class="sx-window-bar"><button type="button" class="sx-window-close" aria-label="Close"><span aria-hidden="true"></span></button><h2 class="sx-window-title">${esc(title)}</h2><span class="sx-window-spacer"></span></div><div class="sx-window-content">${content}</div>`;
+ dialog.returnTarget=opener||document.activeElement;
+ dialog.querySelector('.sx-window-close').onclick=()=>dialog.close();
+ dialog.onclose=()=>{if(dialog.returnTarget?.isConnected)dialog.returnTarget.focus();else document.querySelector('#sx-circle-canvas .sx-theme-target')?.focus()};
+ if(!dialog.open)dialog.showModal();
+}
+async function sxCanvases(token){
+ const [rooms,themes]=await Promise.all([
+  query(db.from('iro_canvases').select('*').order('created_at',{ascending:false}).order('id')),
+  query(db.from('iro_themes').select('*').order('created_at',{ascending:true}).order('id').limit(100))
+ ]);
+ if(token!==studioState.token)return;
+ studioState.canvasRooms=rooms;
+ const memberRows=rooms.length?await query(db.from('iro_canvas_members').select('*').in('canvas',rooms.map(r=>r.id))):[];
+ if(token!==studioState.token)return;
+ if($('sx-window')?.open)$('sx-window').close();
+ const themeById=new Map(themes.map(t=>[t.id,t]));
+ const mainRooms=new Map();
+ for(const room of rooms)if(room.theme_id&&(!mainRooms.has(room.theme_id)||room.id===studioState.canvas))mainRooms.set(room.theme_id,room);
+ const items=themes.map(theme=>({theme,room:mainRooms.get(theme.id)||null,related:rooms.filter(r=>r.theme_id===theme.id)}));
+ for(const room of rooms.filter(r=>!r.theme_id||!themeById.has(r.theme_id)))items.push({theme:{id:'legacy-'+room.id,title:room.title,prompt:room.prompt,cover_color:STUDIO_SETTINGS.defaultColor,owner:room.owner},room,related:[room],legacy:true});
+ $('sx-content').innerHTML=`<div class="sx-canvas-toolbar"><button type="button" id="sx-join-open">Join with a code</button><button type="button" id="sx-propose-open">Propose a theme</button><button type="button" class="sx-account" id="sx-account">Sign out</button></div><p class="sx-canvas-hint">Click a circle to explore.</p><div class="sx-circle-canvas" id="sx-circle-canvas"></div><dialog class="sx-window" id="sx-window" aria-label="Palette window"></dialog>`;
+ const circle=$('sx-circle-canvas');
+ for(const item of items){
+  const {theme,room,related}=item,count=room?memberRows.filter(m=>m.canvas===room.id&&m.color).length:0;
+  const wrap=document.createElement('div');wrap.className='sx-circle-item';
+  const button=document.createElement('button');button.type='button';button.className='sx-theme-target';
+  const savedCover=themeById.get(theme.id)?.cover_color||theme.cover_color;
+  button.style.setProperty('--theme-cover',savedCover?sxNormalizeHex(savedCover):STUDIO_SETTINGS.defaultColor);
+  const jitter=sxCircleJitter(theme.id);button.style.setProperty('--jitter-x',jitter.x+'px');button.style.setProperty('--jitter-y',jitter.y+'px');
+  button.setAttribute('aria-label',`${theme.title}, ${count} ${count===1?'color':'colors'}`);
+  const dot=document.createElement('span');dot.className='sx-theme-dot';dot.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.className='sx-theme-name';label.textContent=theme.title;
+  const countLabel=document.createElement('span');countLabel.className='sx-theme-count';countLabel.dataset.countFor=room?.id||'';countLabel.textContent=`${count} ${count===1?'color':'colors'}`;
+  button.append(dot,label,countLabel);
+  button.onclick=sxAction(async()=>{studioState.canvas=room?.id||null;studioState.selectedMember=null;if(room)await sxRoom(room,token,theme,related,button);else sxProposalWindow(theme,token,button)});
+  wrap.append(button);circle.append(wrap);
+ }
+ const proposal=document.createElement('div');proposal.className='sx-circle-item';
+ const add=document.createElement('button');add.type='button';add.className='sx-theme-target sx-propose-target';add.setAttribute('aria-label','Propose a theme');
+ add.innerHTML='<span class="sx-theme-dot" aria-hidden="true">+</span><span class="sx-theme-name">Propose a theme</span>';
+ add.onclick=()=>sxNewThemeWindow(token,add);
+ proposal.append(add);circle.append(proposal);
+ $('sx-join-open').onclick=()=>sxJoinWindow(token,$('sx-join-open'));
+ $('sx-propose-open').onclick=()=>sxNewThemeWindow(token,$('sx-propose-open'));
+ $('sx-account').onclick=()=>run(async()=>{await query(db.auth.signOut());location.reload()})();
+ if(!items.length)circle.insertAdjacentHTML('afterbegin','<p class="sx-window-note">No themes yet. Propose the first one.</p>');
+}
+function sxJoinWindow(token,opener){
+ sxWindow('Join with a code',`<form id="sx-join-form" class="sx-window-form"><label class="form-label">Invitation code<input id="sx-join-code" class="field" maxlength="10" autocomplete="off" required></label><p class="sx-window-note">Anyone with the code can join after signing in.</p><div class="sx-form-actions"><button type="submit">Join palette</button><button type="button" id="sx-join-cancel">Cancel</button></div></form>`,opener);
+ $('sx-join-code').focus();$('sx-join-cancel').onclick=()=>$('sx-window').close();
+ $('sx-join-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{studioState.canvas=await query(db.rpc('iro_join_canvas',{join_code:$('sx-join-code').value.trim()}));await sxCanvases(token);const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);if(room)await sxRoom(room,token,null,[room],opener)}catch(err){sxError(err)}finally{b.disabled=false}};
+}
+function sxNewThemeWindow(token,opener){
+ sxWindow('Propose a theme',`<form id="sx-propose-form" class="sx-window-form"><label class="form-label">Theme name<input id="sx-theme-name" class="field" maxlength="80" required></label><label class="form-label">Short prompt or question<textarea id="sx-theme-prompt" class="field" maxlength="240" rows="3" required></textarea></label><label class="form-label">Representative color<input id="sx-theme-cover" type="color" value="${STUDIO_SETTINGS.defaultColor}" aria-label="Representative cover color"></label><label class="sx-check-row"><input id="sx-cover-contribution" type="checkbox"> Add this as my color</label><p class="sx-window-note">The cover color identifies the theme; it does not limit contributions.</p><div class="sx-form-actions"><button type="submit">Propose</button><button type="button" id="sx-propose-cancel">Cancel</button></div></form>`,opener);
+ $('sx-theme-name').focus();$('sx-propose-cancel').onclick=()=>$('sx-window').close();
+ $('sx-propose-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;let createdTheme=null,createdCanvas=null,coverSaved=false;try{
+  const title=$('sx-theme-name').value.trim(),prompt=$('sx-theme-prompt').value.trim(),cover_color=sxNormalizeHex($('sx-theme-cover').value);
+  if(!title||!prompt)throw Error('Add a theme name and a short prompt.');
+  studioState.canvas=null;studioState.selectedMember=null;
+  const theme=await query(db.from('iro_themes').insert({owner:user.id,title,prompt,cover_color}).select('*').single());
+  createdTheme=theme;
+  if($('sx-cover-contribution').checked){studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));createdCanvas=studioState.canvas;await query(db.from('iro_canvas_members').update({color:cover_color,note:''}).eq('canvas',studioState.canvas).eq('person',user.id).select('person').single());coverSaved=true}
+  await sxCanvases(token);
+  if(studioState.canvas){const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);if(room)await sxRoom(room,token,theme,[room],opener)}
+ }catch(err){
+  if(createdTheme){try{await sxCanvases(token);if(createdCanvas){const room=studioState.canvasRooms.find(r=>r.id===createdCanvas);if(room)await sxRoom(room,token,createdTheme,[room],opener)}}catch(refreshError){sxError(refreshError);return}
+   sxError(Error(createdCanvas&&!coverSaved?`Theme created, but its cover color was not saved: ${err.message}`:`Theme saved, but the palette view could not refresh: ${err.message}`));
+  }else sxError(err)
+ }finally{b.disabled=false}};
+}
+function sxProposalWindow(theme,token,opener){
+ const canDelete=theme.owner===user.id;
+ const content=`<p class="sx-palette-prompt">${esc(theme.prompt||'')}</p><p class="sx-window-note">This theme has not been started as a palette yet.</p><div class="sx-form-actions"><button type="button" id="sx-start-palette">Start palette</button><button type="button" id="sx-proposal-close">Cancel</button></div>${canDelete?'<details class="sx-window-secondary"><summary>Theme options</summary><button type="button" id="sx-remove-proposal">Remove proposal</button></details>':''}`;
+ sxWindow(theme.title,content,opener);
+ $('sx-proposal-close').onclick=()=>$('sx-window').close();
+ $('sx-start-palette').onclick=sxAction(async()=>{studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));await sxCanvases(token);const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);if(room)await sxRoom(room,token,theme,[room],opener)});
+ if(canDelete)$('sx-remove-proposal').onclick=sxAction(async()=>{await query(db.rpc('iro_delete_theme_proposal',{target_theme_id:theme.id}));$('sx-window').close();await sxCanvases(token)});
+}
+async function sxRoom(room,token,theme,related=[room],opener){
+ const [members,ownerTheme]=await Promise.all([
+  query(db.from('iro_canvas_members').select('*').eq('canvas',room.id).order('joined_at')),
+  room.owner===user.id||!room.theme_id?Promise.resolve(null):query(db.from('iro_themes').select('owner').eq('id',room.theme_id).maybeSingle())
+ ]);
+ if(token!==studioState.token)return;
+ const canDelete=room.owner===user.id||ownerTheme?.owner===user.id;
+ const prompt=theme?.prompt||room.prompt||'',title=theme?.title||room.title;
+ let selected=studioState.selectedMember&&members.some(m=>m.person===studioState.selectedMember&&m.color)?studioState.selectedMember:null;
+ sxWindow(title,'',opener);
+ const content=$('sx-window').querySelector('.sx-window-content');
+ let chart,empty,detail,chartError;
+ function updateDetail(){
+  if(!chart||!detail)return;
+  for(const button of chart.querySelectorAll('.sx-color-swatch'))button.setAttribute('aria-pressed',String(button.dataset.member===selected));
+  detail.replaceChildren();if(!selected)return;
+  const row=members.find(m=>m.person===selected&&m.color);if(!row)return;
+  const profile=sxProfile(row.person),hex=sxNormalizeHex(row.color),box=document.createElement('div');box.className='sx-contribution-detail';
+  const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='sx-detail-dismiss';dismiss.textContent='Close details';dismiss.onclick=()=>{const member=selected;selected=null;studioState.selectedMember=null;updateDetail();chart.querySelector(`[data-member="${CSS.escape(member)}"]`)?.focus()};box.append(dismiss);
+  const add=(label,value)=>{const strong=document.createElement('strong');strong.textContent=label;const span=document.createElement('span');span.textContent=value;box.append(strong,span)};
+  add('HEX',hex);add('By',formatName(profile.name));if(profile.location)add('Location',formatLocation(profile.location));if(row.note)add('Note',row.note);
+  if(row.person===user.id){const edit=document.createElement('button');edit.type='button';edit.className='sx-detail-dismiss';edit.style.right='90px';edit.textContent='Edit';edit.onclick=()=>sxContributionForm(row);box.append(edit)}
+  detail.append(box);
+ }
+ function draw(){
+  chart.replaceChildren();chartError.textContent='';
+  let sorted;try{sorted=sxSortedContributions(members)}catch(err){empty.hidden=true;chartError.textContent=err.message;detail.replaceChildren();return}
+  empty.hidden=sorted.length>0;
+  for(const item of sorted){const profile=sxProfile(item.member.person),button=document.createElement('button');button.type='button';button.className='sx-color-swatch';button.style.setProperty('--swatch',item.hex);button.dataset.member=item.member.person;button.setAttribute('aria-label',`${item.hex}, contributed by ${formatName(profile.name)}. Select for details.`);button.setAttribute('aria-pressed',String(item.member.person===selected));button.onclick=()=>{selected=item.member.person;studioState.selectedMember=selected;updateDetail()};chart.append(button)}
+  updateDetail();
+ }
+ function mountPalette(focusMember=null,feedback=''){
+  content.innerHTML=`<p class="sx-palette-prompt" id="sx-room-prompt"></p><span class="sx-sort-label">HEX ↑</span><div class="sx-color-chart" id="sx-color-chart" role="group" aria-label="Colors sorted by HEX value"></div><p class="sx-palette-empty" id="sx-palette-empty" hidden>${STUDIO_COPY.emptyCanvas}</p><p class="sx-window-note" id="sx-chart-error" role="alert"></p><div id="sx-color-detail" aria-live="polite"></div><p id="sx-save-feedback" class="sx-window-note" role="status"></p><div class="sx-palette-actions"><button type="button" id="sx-add-color">+ Add color</button><button type="button" id="sx-invite">Invite</button></div><div id="sx-invite-feedback" class="sx-window-note" role="status"></div>${related.length>1||canDelete?`<details class="sx-window-secondary"><summary>Palette options</summary>${related.length>1?related.filter(r=>r.id!==room.id).map(r=>`<button type="button" class="sx-other-palette" data-room="${esc(r.id)}">${esc(r.title)} palette</button>`).join(''):''}${canDelete?'<button type="button" id="sx-delete-canvas">Delete palette</button>':''}</details>`:''}`;
+  $('sx-room-prompt').textContent=prompt;chart=$('sx-color-chart');empty=$('sx-palette-empty');detail=$('sx-color-detail');chartError=$('sx-chart-error');draw();$('sx-save-feedback').textContent=feedback;
+  $('sx-add-color').onclick=()=>sxContributionForm(members.find(m=>m.person===user.id&&m.color)||null);
+  $('sx-invite').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);$('sx-invite-feedback').textContent='Invite code copied.'}catch{$('sx-invite-feedback').textContent=`Share this code: ${room.code}`}};
+  for(const button of $('sx-window').querySelectorAll('.sx-other-palette'))button.onclick=()=>{const other=related.find(r=>r.id===button.dataset.room);if(other){studioState.canvas=other.id;sxRoom(other,token,theme,related,opener)}};
+  if(canDelete)$('sx-delete-canvas').onclick=sxAction(async()=>{await query(db.rpc('iro_delete_canvas',{canvas_id:room.id}));studioState.canvas=null;studioState.selectedMember=null;$('sx-window').close();await sxCanvases(token)});
+  if(focusMember==='add')$('sx-add-color').focus();else if(focusMember)chart.querySelector(`[data-member="${CSS.escape(focusMember)}"]`)?.focus();
+ }
+ function sxContributionForm(existing=null){
+  const initial=existing?.color?sxNormalizeHex(existing.color):STUDIO_SETTINGS.defaultColor;
+  content.innerHTML=`<form id="sx-contribution-form" class="sx-window-form"><label class="form-label">Color<input id="sx-color-picker" type="color" value="${initial}" aria-label="Choose a contribution color"></label><label class="form-label">HEX<input id="sx-color-hex" class="field" value="${initial}" maxlength="7" autocomplete="off" aria-label="HEX color code" required></label><label class="form-label">Note (optional)<textarea id="sx-color-note" class="field" maxlength="160" rows="3"></textarea></label><div class="sx-form-actions"><button type="submit">Save</button><button type="button" id="sx-color-cancel">Cancel</button></div><p id="sx-color-error" class="sx-window-note" role="alert"></p></form>`;
+  $('sx-color-note').value=existing?.note||'';
+  $('sx-color-picker').oninput=()=>{$('sx-color-hex').value=$('sx-color-picker').value.toUpperCase()};
+  $('sx-color-hex').oninput=()=>{const value=$('sx-color-hex').value;if(/^#[\da-f]{3}$/i.test(value)||/^#[\da-f]{6}$/i.test(value))$('sx-color-picker').value=sxNormalizeHex(value)};
+  $('sx-color-cancel').onclick=()=>mountPalette(existing?.person||'add');
+  $('sx-contribution-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{
+   const color=sxNormalizeHex($('sx-color-hex').value),note=$('sx-color-note').value.trim();
+   const row=members.find(m=>m.person===user.id);if(!row)throw Error('Your palette membership is no longer available. Rejoin with its invitation code.');
+   await query(db.from('iro_canvas_members').update({color,note}).eq('canvas',room.id).eq('person',user.id).select('person').single());
+   row.color=color;row.note=note;selected=user.id;studioState.selectedMember=selected;mountPalette(user.id,'Color saved.');
+   const count=members.filter(m=>m.color).length;for(const label of document.querySelectorAll('.sx-theme-count'))if(label.dataset.countFor===room.id){label.textContent=`${count} ${count===1?'color':'colors'}`;label.closest('button')?.setAttribute('aria-label',`${title}, ${count} ${count===1?'color':'colors'}`)}
+  }catch(err){$('sx-color-error').textContent=err.message||'Could not save this color.'}finally{b.disabled=false}};
+ }
+ mountPalette();
 }
 
 /* COLOR MAIL: sender + recipient only. Opening times are enforced in SQL. */

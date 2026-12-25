@@ -1,4 +1,7 @@
--- Apply in Supabase SQL Editor to enable canvas and memory deletion.
+-- Apply in Supabase SQL Editor to enable palette covers, canvases, and memory deletion.
+alter table public.iro_themes
+  add column if not exists cover_color text;
+
 alter table public.iro_canvases
   add column if not exists theme_id uuid references public.iro_themes(id) on delete set null;
 
