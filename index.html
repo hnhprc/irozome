@@ -997,7 +997,19 @@ async function sxCanvases(token){
   const label=document.createElement('span');label.className='sx-theme-name';label.textContent=theme.title;
   const countLabel=document.createElement('span');countLabel.className='sx-theme-count';countLabel.dataset.countFor=room?.id||'';countLabel.textContent=`${count} ${count===1?'color':'colors'}`;
   button.append(dot,label,countLabel);
-  button.onclick=sxAction(async()=>{studioState.canvas=room?.id||null;studioState.selectedMember=null;if(room)await sxRoom(room,token,theme,related,button);else sxProposalWindow(theme,token,button)});
+  button.onclick=sxAction(async()=>{
+   studioState.selectedMember=null;
+   if(room){studioState.canvas=room.id;await sxRoom(room,token,theme,related,button);return}
+   if(theme.owner===user.id){
+    studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));
+    await sxCanvases(token);
+    const created=studioState.canvasRooms.find(r=>r.id===studioState.canvas);
+    if(created)await sxRoom(created,token,theme,[created],button);
+    return;
+   }
+   studioState.canvas=null;
+   sxThemeAccessWindow(theme,button);
+  });
   wrap.append(button);circle.append(wrap);
  }
  const proposal=document.createElement('div');proposal.className='sx-circle-item';
@@ -1018,28 +1030,34 @@ function sxJoinWindow(token,opener){
 function sxNewThemeWindow(token,opener){
  sxWindow('Propose a theme',`<form id="sx-propose-form" class="sx-window-form"><label class="form-label">Theme name<input id="sx-theme-name" class="field" maxlength="80" required></label><label class="form-label">Short prompt or question<textarea id="sx-theme-prompt" class="field" maxlength="240" rows="3" required></textarea></label><label class="form-label">Representative color<input id="sx-theme-cover" type="color" value="${STUDIO_SETTINGS.defaultColor}" aria-label="Representative cover color"></label><label class="sx-check-row"><input id="sx-cover-contribution" type="checkbox"> Add this as my color</label><p class="sx-window-note">The cover color identifies the theme; it does not limit contributions.</p><div class="sx-form-actions"><button type="submit">Propose</button><button type="button" id="sx-propose-cancel">Cancel</button></div></form>`,opener);
  $('sx-theme-name').focus();$('sx-propose-cancel').onclick=()=>$('sx-window').close();
- $('sx-propose-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;let createdTheme=null,createdCanvas=null,coverSaved=false;try{
+ $('sx-propose-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;let createdTheme=null,createdCanvas=null,coverRequested=false,coverSaved=false;try{
   const title=$('sx-theme-name').value.trim(),prompt=$('sx-theme-prompt').value.trim(),cover_color=sxNormalizeHex($('sx-theme-cover').value);
   if(!title||!prompt)throw Error('Add a theme name and a short prompt.');
+  coverRequested=$('sx-cover-contribution').checked;
   studioState.canvas=null;studioState.selectedMember=null;
   const theme=await query(db.from('iro_themes').insert({owner:user.id,title,prompt,cover_color}).select('*').single());
   createdTheme=theme;
-  if($('sx-cover-contribution').checked){studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));createdCanvas=studioState.canvas;await query(db.from('iro_canvas_members').update({color:cover_color,note:''}).eq('canvas',studioState.canvas).eq('person',user.id).select('person').single());coverSaved=true}
+  studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));createdCanvas=studioState.canvas;
+  if(coverRequested){await query(db.from('iro_canvas_members').update({color:cover_color,note:''}).eq('canvas',studioState.canvas).eq('person',user.id).select('person').single());coverSaved=true}
   await sxCanvases(token);
-  if(studioState.canvas){const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);if(room)await sxRoom(room,token,theme,[room],opener)}
+  const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);
+  if(room)await sxRoom(room,token,theme,[room],opener);
  }catch(err){
   if(createdTheme){try{await sxCanvases(token);if(createdCanvas){const room=studioState.canvasRooms.find(r=>r.id===createdCanvas);if(room)await sxRoom(room,token,createdTheme,[room],opener)}}catch(refreshError){sxError(refreshError);return}
-   sxError(Error(createdCanvas&&!coverSaved?`Theme created, but its cover color was not saved: ${err.message}`:`Theme saved, but the palette view could not refresh: ${err.message}`));
+   const message=!createdCanvas
+    ?`Theme saved, but its palette could not be created yet: ${err.message}`
+    :coverRequested&&!coverSaved
+     ?`Palette created, but its cover color was not saved: ${err.message}`
+     :`Palette created, but could not be opened: ${err.message}`;
+   sxError(Error(message));
   }else sxError(err)
  }finally{b.disabled=false}};
 }
-function sxProposalWindow(theme,token,opener){
- const canDelete=theme.owner===user.id;
- const content=`<p class="sx-palette-prompt">${esc(theme.prompt||'')}</p><p class="sx-window-note">This theme has not been started as a palette yet.</p><div class="sx-form-actions"><button type="button" id="sx-start-palette">Start palette</button><button type="button" id="sx-proposal-close">Cancel</button></div>${canDelete?'<details class="sx-window-secondary"><summary>Theme options</summary><button type="button" id="sx-remove-proposal">Remove proposal</button></details>':''}`;
+function sxThemeAccessWindow(theme,opener){
+ const content=`<p class="sx-palette-prompt">${esc(theme.prompt||'')}</p><p class="sx-window-note">Join with this palette's code to see its colors and contribute.</p><div class="sx-form-actions"><button type="button" id="sx-access-join">Join with a code</button><button type="button" id="sx-access-close">Close</button></div>`;
  sxWindow(theme.title,content,opener);
- $('sx-proposal-close').onclick=()=>$('sx-window').close();
- $('sx-start-palette').onclick=sxAction(async()=>{studioState.canvas=await query(db.rpc('iro_create_canvas',{theme_id:theme.id}));await sxCanvases(token);const room=studioState.canvasRooms.find(r=>r.id===studioState.canvas);if(room)await sxRoom(room,token,theme,[room],opener)});
- if(canDelete)$('sx-remove-proposal').onclick=sxAction(async()=>{await query(db.rpc('iro_delete_theme_proposal',{target_theme_id:theme.id}));$('sx-window').close();await sxCanvases(token)});
+ $('sx-access-join').onclick=()=>sxJoinWindow(studioState.token,$('sx-access-join'));
+ $('sx-access-close').onclick=()=>$('sx-window').close();
 }
 async function sxRoom(room,token,theme,related=[room],opener){
  const [members,ownerTheme]=await Promise.all([
