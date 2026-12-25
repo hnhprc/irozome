@@ -63,6 +63,8 @@ set search_path = pg_catalog, public
 as $$
 declare
   deleted_theme_id uuid;
+  deleted_title text;
+  deleted_prompt text;
 begin
   delete from public.iro_canvases c
   where c.id = canvas_id
@@ -75,11 +77,22 @@ begin
           and t.owner = auth.uid()
       )
     )
-  returning c.theme_id into deleted_theme_id;
+  returning c.theme_id, c.title, c.prompt
+    into deleted_theme_id, deleted_title, deleted_prompt;
 
   if not found then
     raise exception 'Canvas not found or you are not allowed to delete it.'
       using errcode = '42501';
+  end if;
+
+  if deleted_theme_id is null then
+    select (array_agg(t.id))[1]
+      into deleted_theme_id
+    from public.iro_themes t
+    where t.title = deleted_title
+      and t.prompt = deleted_prompt
+    group by t.title, t.prompt
+    having count(*) = 1;
   end if;
 
   if deleted_theme_id is not null then
@@ -90,6 +103,11 @@ begin
         select 1
         from public.iro_canvases remaining
         where remaining.theme_id = deleted_theme_id
+           or (
+             remaining.theme_id is null
+             and remaining.title = deleted_title
+             and remaining.prompt = deleted_prompt
+           )
       );
   end if;
 end;
