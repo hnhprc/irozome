@@ -61,6 +61,8 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public
 as $$
+declare
+  deleted_theme_id uuid;
 begin
   delete from public.iro_canvases c
   where c.id = canvas_id
@@ -72,11 +74,23 @@ begin
         where t.id = c.theme_id
           and t.owner = auth.uid()
       )
-    );
+    )
+  returning c.theme_id into deleted_theme_id;
 
   if not found then
     raise exception 'Canvas not found or you are not allowed to delete it.'
       using errcode = '42501';
+  end if;
+
+  if deleted_theme_id is not null then
+    delete from public.iro_themes t
+    where t.id = deleted_theme_id
+      and t.owner = auth.uid()
+      and not exists (
+        select 1
+        from public.iro_canvases remaining
+        where remaining.theme_id = deleted_theme_id
+      );
   end if;
 end;
 $$;
