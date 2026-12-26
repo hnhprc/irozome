@@ -554,6 +554,24 @@ body:has(#studio[data-page="canvas"]:not([hidden])) main>.controls:first-child{d
 #studio .sx-window-secondary{margin-top:16px;font:11px/1.5 var(--font-label)}
 #studio .sx-window-secondary summary{cursor:pointer;color:var(--text-notice)}
 #studio .sx-window-secondary button{margin:8px 8px 0 0;color:var(--text-danger);text-decoration:underline}
+#studio[data-page="zine"] .sx-tools{gap:8px}
+#studio[data-page="zine"] .sx-tools .sx-btn{font-size:10px;padding:7px 9px}
+#studio[data-page="zine"] .sx-month-image-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+#studio[data-page="zine"] .sx-month-image-controls .form-label{margin:0;font:11px/1.5 var(--font-label)}
+#studio[data-page="zine"] .sx-month-image-controls .field{background:#fff}
+#studio[data-page="zine"] .sx-month-image-preview{width:min(100%,360px);aspect-ratio:4/3;background:#fff;display:grid;place-items:center;overflow:hidden}
+#studio[data-page="zine"] .sx-month-image-preview canvas{display:block;width:100%;height:100%;object-fit:cover}
+#studio[data-page="zine"] .sx-month-crop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#studio[data-page="zine"] .sx-month-crop label{font:10px/1.5 var(--font-label);color:var(--text-notice)}
+#studio[data-page="zine"] .sx-month-crop input{display:block;width:100%;accent-color:var(--text-studio-page-heading)}
+#studio[data-page="zine"] .sx-month-image-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#studio[data-page="zine"] .sx-month-image-actions button{font:11px var(--font-label);text-decoration:underline;text-underline-offset:3px}
+dialog.sx-zine-preview{width:min(540px,92vw)}
+dialog.sx-zine-preview .sx-cover-preview{width:min(100%,420px);height:auto;display:block;margin:12px auto;background:#fff}
+dialog.sx-zine-preview .sx-cover-state{font:11px/1.6 var(--font-label);color:var(--text-notice)}
+dialog.sx-zine-preview .sx-cover-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+dialog.sx-zine-preview .sx-cover-actions button{font:11px var(--font-label);padding:8px 12px;border:1px solid var(--text-neutral)}
+dialog.sx-zine-preview .sx-cover-actions button:first-child{color:var(--text-studio-page-heading)}
 @media(max-width:600px){
  #studio[data-page="canvas"] h1{font-size:clamp(34px,9vw,48px)}
  #studio .sx-circle-canvas{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px;row-gap:5px}
@@ -563,6 +581,9 @@ body:has(#studio[data-page="canvas"]:not([hidden])) main>.controls:first-child{d
  #studio .sx-window{width:calc(100vw - 24px);max-height:90vh;border-radius:12px}
  #studio .sx-window-content{max-height:calc(90vh - 42px);padding:16px 14px}
  #studio .sx-color-chart{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #studio[data-page="zine"] .sx-tools{justify-content:flex-start}
+ #studio[data-page="zine"] .sx-month-crop{grid-template-columns:1fr}
+ dialog.sx-zine-preview .sx-cover-preview{width:min(100%,340px)}
 }
 @media(prefers-reduced-motion:reduce){#studio .sx-theme-target{transition:none}}
 </style><div id="stardust" aria-hidden="true"></div><canvas id="trail" aria-hidden="true"></canvas>
@@ -928,12 +949,198 @@ function sxProfile(id){return profiles.find(p=>p.id===id)||{name:'Profile',locat
 async function sxZine(token){
  const [rows,months]=await Promise.all([sxAll('iro_entries',q=>q.eq('owner',user.id).order('date').order('id')),query(db.from('iro_months').select('*').eq('owner',user.id))]);
  if(token!==studioState.token)return;studioState.zine=rows;studioState.months=months;
- $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download SVG</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Monthly color</h2><p>Choose a color and add a note.</p><form id="sx-month-form">${field('Color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('Note','sx-month-note')}<button class="sx-btn">Save</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Finding matches…</div></div></div>`;
+ $('sx-content').innerHTML=`<div class="sx-tools"><button class="sx-btn" id="sx-month-view">Month</button><button class="sx-btn" id="sx-year-view">Year</button><input class="field" id="sx-date" type="month" value="${esc(studioState.date)}"><select class="field" id="sx-sort" aria-label="Arrange colors"><option value="date">By date</option><option value="color">By color</option></select><button class="sx-btn" id="sx-export">Download tiles SVG</button><button class="sx-btn" id="sx-cover-export">Download zine</button></div><h2 id="sx-zine-period"></h2><div id="sx-zine-grid" class="sx-grid"></div><p id="sx-zine-detail" class="sx-notice" aria-live="polite"></p><div class="sx-columns"><div class="sx-panel"><h2>Monthly color</h2><p>Choose a color and add a note.</p><form id="sx-month-form">${field('Color','sx-month-color',STUDIO_SETTINGS.defaultColor,'color')}${field('Note','sx-month-note')}<div class="sx-month-image-controls"><label class="form-label">Upload a representative image<input class="field" id="sx-month-image-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="form-label">Or choose a saved memory image<select class="field" id="sx-month-image-choice"><option value="">Choose an image</option></select></label><div class="sx-month-image-preview"><canvas id="sx-month-image-preview" width="720" height="540" aria-label="Crop preview of the selected monthly image"></canvas></div><div class="sx-month-crop"><label>Horizontal position<input id="sx-crop-x" type="range" min="0" max="100" value="50" aria-label="Horizontal crop position"></label><label>Vertical position<input id="sx-crop-y" type="range" min="0" max="100" value="50" aria-label="Vertical crop position"></label><label>Zoom<input id="sx-crop-zoom" type="range" min="1" max="2" step="0.05" value="1" aria-label="Image crop zoom"></label></div><div class="sx-month-image-actions"><button class="link" id="sx-month-image-remove" type="button">Remove image</button><p id="sx-month-image-status" class="sx-notice" role="status"></p></div></div><button class="sx-btn">Save</button></form></div><div class="sx-panel"><h2>${esc(STUDIO_COPY.matchTitle)}</h2><div id="sx-matches">Finding matches…</div></div></div>`;
  $('sx-month-note').maxLength=160;
- function draw(){sxDrawZine();const m=studioState.months.find(m=>m.month===studioState.date);$('sx-month-color').value=m?.color||STUDIO_SETTINGS.defaultColor;$('sx-month-note').value=m?.note||''}
- $('sx-month-view').onclick=()=>{studioState.year=false;draw()};$('sx-year-view').onclick=()=>{studioState.year=true;draw()};$('sx-date').onchange=()=>{if($('sx-date').value){studioState.date=$('sx-date').value;draw()}};$('sx-sort').onchange=sxDrawZine;
- $('sx-month-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const row={owner:user.id,month:studioState.date,color:$('sx-month-color').value,note:$('sx-month-note').value};await query(db.from('iro_months').upsert(row));studioState.months=studioState.months.filter(m=>m.month!==row.month).concat(row);if(token===studioState.token){sxDrawZine();$('sx-zine-detail').textContent='Month saved.'}}catch(e){sxError(e)}finally{b.disabled=false}};
- $('sx-export').onclick=sxAction(sxExport);draw();sxMatches(token).catch(sxError);
+ let imageData=null,imageElement=null,crop={x:50,y:50,zoom:1},imageVersion=0;
+ function currentMonth(){return studioState.months.find(m=>m.month===studioState.date)}
+ function setCropControls(){for(const [id,key]of[['sx-crop-x','x'],['sx-crop-y','y'],['sx-crop-zoom','zoom']])$(id).value=String(crop[key])}
+ function clearImagePreview(){const canvas=$('sx-month-image-preview'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);imageElement=null}
+ function showImageData(data,message=''){
+  const version=++imageVersion;imageData=data||null;imageElement=null;
+  $('sx-month-image-status').textContent=message;
+  $('sx-month-image-remove').disabled=!imageData;
+  for(const id of ['sx-crop-x','sx-crop-y','sx-crop-zoom'])$(id).disabled=!imageData;
+  if(!imageData){clearImagePreview();return}
+  const img=new Image();
+  img.onload=()=>{if(version!==imageVersion||token!==studioState.token)return;imageElement=img;sxDrawMonthlyCrop($('sx-month-image-preview'),img,crop)};
+  img.onerror=()=>{if(version===imageVersion)$('sx-month-image-status').textContent='This image could not be loaded. Choose or upload another.'};
+  img.src=imageData;
+ }
+ function drawMonthEditor(){
+  const saved=currentMonth();
+  $('sx-month-color').value=saved?.color||STUDIO_SETTINGS.defaultColor;
+  $('sx-month-note').value=saved?.note||'';
+  const select=$('sx-month-image-choice');select.replaceChildren(new Option('Choose an image',''));
+  if(saved?.image_data)select.add(new Option('Saved monthly image','saved'));
+  const available=studioState.zine.filter(e=>e.photo);
+  available.forEach((entry,index)=>select.add(new Option(`${entry.date} · ${entry.title||'Memory'}`,`memory-${index}`)));
+  crop=sxNormalizeCrop(saved?.image_crop);
+  setCropControls();
+  $('sx-month-image-upload').value='';
+  select.value=saved?.image_data?'saved':'';
+  showImageData(saved?.image_data||null,saved?.image_data?'Saved monthly image.':'No image selected.');
+ }
+ for(const [id,key]of[['sx-crop-x','x'],['sx-crop-y','y'],['sx-crop-zoom','zoom']])$(id).oninput=()=>{crop={...crop,[key]:Number($(id).value)};if(imageElement){sxDrawMonthlyCrop($('sx-month-image-preview'),imageElement,crop);$('sx-month-image-status').textContent='Crop changed. Save the month to keep it.'}};
+ $('sx-month-image-upload').onchange=async()=>{
+  const file=$('sx-month-image-upload').files[0];if(!file)return;
+  const version=++imageVersion;$('sx-month-image-status').textContent='Preparing image…';
+  try{const data=await photo(file);if(version!==imageVersion||token!==studioState.token)return;crop={x:50,y:50,zoom:1};setCropControls();$('sx-month-image-choice').value='';showImageData(data,'Image ready. Adjust its crop, then save the month.')}
+  catch(err){if(version===imageVersion)$('sx-month-image-status').textContent=err.message||'Could not load this image.'}
+ };
+ $('sx-month-image-choice').onchange=()=>{
+  const value=$('sx-month-image-choice').value;
+  if(value==='saved'){const saved=currentMonth();if(saved?.image_data){crop=sxNormalizeCrop(saved.image_crop);setCropControls();showImageData(saved.image_data,'Saved monthly image.')}return}
+  const index=Number(value.slice(7)),entry=studioState.zine.filter(e=>e.photo)[index];
+  if(value.startsWith('memory-')&&entry){crop={x:50,y:50,zoom:1};setCropControls();$('sx-month-image-upload').value='';showImageData(entry.photo,'Memory image selected. Save the month to keep it.')}
+ };
+ $('sx-month-image-remove').onclick=()=>{$('sx-month-image-choice').value='';$('sx-month-image-upload').value='';crop={x:50,y:50,zoom:1};setCropControls();showImageData(null,'Image removed. Save the month to keep this change.')};
+ $('sx-month-view').onclick=()=>{studioState.year=false;sxDrawZine()};$('sx-year-view').onclick=()=>{studioState.year=true;sxDrawZine()};$('sx-date').onchange=()=>{if($('sx-date').value){studioState.date=$('sx-date').value;sxDrawZine();drawMonthEditor()}};$('sx-sort').onchange=sxDrawZine;
+ $('sx-month-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{
+  const row={owner:user.id,month:studioState.date,color:$('sx-month-color').value,note:$('sx-month-note').value,image_data:imageData,image_crop:imageData?crop:{x:50,y:50,zoom:1}};
+  await query(db.from('iro_months').upsert(row));
+  if(token!==studioState.token)return;
+  studioState.months=studioState.months.filter(m=>m.month!==row.month).concat(row);sxDrawZine();$('sx-zine-detail').textContent='Month saved.';$('sx-month-image-status').textContent=imageData?'Image and month saved.':'Month saved.';
+ }catch(e){sxError(e)}finally{b.disabled=false}};
+ $('sx-export').onclick=sxAction(sxExport);
+ $('sx-cover-export').onclick=sxAction(()=>sxPreviewMonthlyZine(token));
+ sxDrawZine();drawMonthEditor();sxMatches(token).catch(sxError);
+}
+function sxNormalizeCrop(value){
+ const crop=value&&typeof value==='object'?value:{};
+ const number=(key,fallback,min,max)=>{const n=Number(crop[key]);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
+ return{x:number('x',50,0,100),y:number('y',50,0,100),zoom:number('zoom',1,1,2)};
+}
+function sxDrawMonthlyCrop(canvas,image,crop,width=canvas.width,height=canvas.height){
+ const imageWidth=image.naturalWidth,imageHeight=image.naturalHeight,aspect=width/height,zoom=Math.max(1,Math.min(2,Number(crop.zoom)||1));
+ if(!imageWidth||!imageHeight)throw Error('This image could not be loaded.');
+ let sourceWidth,sourceHeight;
+ if(imageWidth/imageHeight>aspect){sourceHeight=imageHeight/zoom;sourceWidth=sourceHeight*aspect}
+ else{sourceWidth=imageWidth/zoom;sourceHeight=sourceWidth/aspect}
+ const sourceX=(imageWidth-sourceWidth)*Math.max(0,Math.min(100,Number(crop.x)||0))/100;
+ const sourceY=(imageHeight-sourceHeight)*Math.max(0,Math.min(100,Number(crop.y)||0))/100;
+ canvas.width=width;canvas.height=height;
+ const context=canvas.getContext('2d');
+ if(!context)throw Error('Image preview is unavailable in this browser.');
+ context.clearRect(0,0,width,height);
+ context.drawImage(image,sourceX,sourceY,sourceWidth,sourceHeight,0,0,width,height);
+}
+function sxLoadImage(data){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>resolve(image);
+  image.onerror=()=>reject(Error('This image could not be loaded. Choose or upload another image.'));
+  image.src=data;
+ });
+}
+function sxCoverRandom(seed){
+ let state=2166136261;
+ for(const char of seed)state=Math.imul(state^char.charCodeAt(0),16777619);
+ if(!state)state=1;
+ return()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return(state>>>0)/4294967296};
+}
+function sxCoverDots(entries,month){
+ const W=1200,H=1500,sorted=[...entries].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+ if(!sorted.length)return[];
+ const random=sxCoverRandom(month+':'+sorted.map(e=>e.id).join('|')),base=Math.max(6,Math.min(42,43-5*Math.log2(sorted.length)));
+ const blocked=[{x:55,y:145,w:1090,h:145},{x:55,y:1030,w:1090,h:250},{x:35,y:1370,w:1130,h:110}],dots=[];
+ sorted.forEach((entry,index)=>{
+  if(!/^#[\da-f]{6}$/i.test(entry.color||''))throw Error('A memory has an invalid color; fix it before exporting this cover.');
+  let radius=Math.max(5,base*(.88+random()*.24)),position=null;
+  for(let attempt=0;attempt<1500&&!position;attempt++){
+   if(attempt===500)radius=Math.max(5,radius*.78);
+   if(attempt===1000)radius=Math.max(4,radius*.72);
+   const x=radius+random()*(W-2*radius),y=radius+random()*(H-2*radius);
+   if(blocked.some(r=>x+radius>r.x&&x-radius<r.x+r.w&&y+radius>r.y&&y-radius<r.y+r.h))continue;
+   if(dots.some(d=>Math.hypot(x-d.x,y-d.y)<=Math.abs(radius-d.r)+2))continue;
+   position={x,y};
+  }
+  if(!position){
+   radius=4;
+   for(let attempt=0;attempt<10000&&!position;attempt++){
+    const x=radius+random()*(W-2*radius),y=radius+random()*(H-2*radius);
+    if(blocked.some(r=>x+radius>r.x&&x-radius<r.x+r.w&&y+radius>r.y&&y-radius<r.y+r.h))continue;
+    if(dots.some(d=>Math.hypot(x-d.x,y-d.y)<=Math.abs(radius-d.r)+1))continue;
+    position={x,y};
+   }
+  }
+  if(!position)throw Error('There are too many memories to place color dots clearly on this cover.');
+  dots.push({...position,r:radius,color:entry.color.toUpperCase()});
+ });
+ return dots;
+}
+function sxCoverNoteLines(note,max=52){
+ const lines=[];let line='';
+ for(const word of String(note||'').split(/\s+/).filter(Boolean)){
+  if(word.length>max){
+   if(line){lines.push(line);line=''}
+   for(let i=0;i<word.length;i+=max)lines.push(word.slice(i,i+max));
+   continue;
+  }
+  const next=line?line+' '+word:word;
+  if(next.length>max&&line){lines.push(line);line=word}else line=next;
+ }
+ if(line)lines.push(line);
+ return lines;
+}
+function sxCoverTextColor(hex){
+ if(!/^#[\da-f]{6}$/i.test(hex||''))throw Error('Choose and save a valid monthly color before exporting.');
+ const rgb=hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#242424':'#FFFFFF';
+}
+function sxMonthlyCoverSvg(month,color,note,photoData,entries){
+ const W=1200,H=1500,ink=sxCoverTextColor(color),date=new Date(`${month}-01T00:00:00Z`);
+ if(Number.isNaN(date.getTime()))throw Error('Choose a valid month before exporting.');
+ const label=new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(date).toLowerCase();
+ const lines=sxCoverNoteLines(note),noteSvg=lines.map((line,index)=>`<text x="600" y="${1090+index*40}" text-anchor="middle">${esc(line)}</text>`).join('');
+ const photoSvg=photoData?`<image x="190" y="390" width="820" height="615" preserveAspectRatio="none" href="${photoData}"/>`:'';
+ const dots=sxCoverDots(entries,month).map(d=>`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(1)}" fill="${d.color}"/>`).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${color}"/><g fill="${ink}" font-family="Helvetica, Arial, sans-serif" font-size="38" font-weight="400"><text x="105" y="230">iroiro / ${esc(label)}</text><text x="1095" y="230" text-anchor="end">no. ${entries.length}</text>${noteSvg}<text x="64" y="1440" font-size="28">${entries.length} ${entries.length===1?'memory':'memories'}</text><text x="1136" y="1440" text-anchor="end" font-size="28">irozome</text></g>${photoSvg}${dots}</svg>`;
+}
+async function sxPreviewMonthlyZine(token){
+ const month=studioState.date,record=studioState.months.find(m=>m.month===month);
+ if(!record?.color)throw Error('Choose a monthly color and save it before exporting a zine.');
+ const entries=studioState.zine.filter(e=>e.date.startsWith(month));
+ const imageData=record.image_data||null,imageCrop=sxNormalizeCrop(record.image_crop);
+ let croppedPhoto=null;
+ if(imageData){
+  const image=await sxLoadImage(imageData),canvas=document.createElement('canvas');
+  sxDrawMonthlyCrop(canvas,image,imageCrop,1200,900);
+  croppedPhoto=canvas.toDataURL('image/jpeg',.9);
+ }
+ if(token!==studioState.token)return;
+ show(`<div class="sx-cover-dialog"><h2>Preview monthly zine</h2><label class="form-label"><input id="sx-cover-note-toggle" type="checkbox" ${record.note?'checked':''}> Include monthly note</label><p class="sx-cover-state">${entries.length?'':'No memories this month; the cover will have no color dots. '}${croppedPhoto?'':'No image selected; this cover will use the monthly color and memory dots only.'}</p><img id="sx-cover-preview" class="sx-cover-preview" alt="Preview of the finished monthly iroiro zine cover"><p id="sx-cover-error" class="sx-cover-state" role="alert"></p><div class="sx-cover-actions"><button type="button" id="sx-cover-png">Download PNG</button><button type="button" id="sx-cover-svg">Download SVG</button></div></div>`);
+ const modal=$('modal');modal.classList.add('sx-zine-preview');
+ let previewUrl=null,currentSvg='';
+ const cleanup=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);modal.classList.remove('sx-zine-preview')};
+ modal.addEventListener('close',cleanup,{once:true});
+ const render=()=>{
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  const includeNote=$('sx-cover-note-toggle').checked;
+  currentSvg=sxMonthlyCoverSvg(month,record.color,includeNote?record.note||'':'',croppedPhoto,entries);
+  previewUrl=URL.createObjectURL(new Blob([currentSvg],{type:'image/svg+xml;charset=utf-8'}));
+  $('sx-cover-preview').src=previewUrl;
+ };
+ try{render()}catch(error){$('sx-cover-error').textContent=error.message}
+ $('sx-cover-note-toggle').onchange=()=>{try{render();$('sx-cover-error').textContent=''}catch(error){$('sx-cover-error').textContent=error.message}};
+ const filename=`iroiro-${month}.`;
+ $('sx-cover-svg').onclick=()=>{try{render();sxDownload(new Blob([currentSvg],{type:'image/svg+xml;charset=utf-8'}),filename+'svg')}catch(error){$('sx-cover-error').textContent=error.message}};
+ $('sx-cover-png').onclick=async e=>{
+  const button=e.currentTarget;button.disabled=true;
+  try{
+   render();const sourceUrl=URL.createObjectURL(new Blob([currentSvg],{type:'image/svg+xml;charset=utf-8'}));
+   try{
+    const image=await sxLoadImage(sourceUrl),canvas=document.createElement('canvas');canvas.width=2400;canvas.height=3000;
+    const context=canvas.getContext('2d');if(!context)throw Error('PNG export is unavailable in this browser.');
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    const png=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Could not create the PNG file.')),'image/png'));
+    sxDownload(png,filename+'png');
+   }finally{URL.revokeObjectURL(sourceUrl)}
+  }catch(error){$('sx-cover-error').textContent=error.message||'Could not create the PNG file.'}
+  finally{button.disabled=false}
+ };
+}
+function sxDownload(blob,name){
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function sxZineItems(){const prefix=studioState.year?studioState.date.slice(0,4):studioState.date;
  if(!studioState.year)return studioState.zine.filter(e=>e.date.startsWith(prefix)).map(e=>({color:e.color,label:e.date+' / '+e.title,detail:`${e.title} · ${e.date}`}));

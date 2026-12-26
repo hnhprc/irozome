@@ -1,4 +1,32 @@
 -- Apply in Supabase SQL Editor to enable palette covers, canvases, and memory deletion.
+-- Monthly images use the existing owner-scoped iro_months row; no public storage bucket is needed.
+alter table public.iro_months
+  add column if not exists image_data text,
+  add column if not exists image_crop jsonb not null
+    default '{"x":50,"y":50,"zoom":1}'::jsonb;
+
+alter table public.iro_months enable row level security;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename = 'iro_months'
+      and policyname = 'iro_months_owner_guard'
+  ) then
+    create policy iro_months_owner_guard
+      on public.iro_months
+      as restrictive
+      for all
+      to authenticated
+      using (owner = (select auth.uid()))
+      with check (owner = (select auth.uid()));
+  end if;
+end;
+$$;
+
 alter table public.iro_themes
   add column if not exists cover_color text;
 
