@@ -981,8 +981,22 @@ async function sxCanvases(token){
  const themeById=new Map(themes.map(t=>[t.id,t]));
  const mainRooms=new Map();
  for(const room of rooms)if(room.theme_id&&(!mainRooms.has(room.theme_id)||room.id===studioState.canvas))mainRooms.set(room.theme_id,room);
- const items=themes.map(theme=>({theme,room:mainRooms.get(theme.id)||null,related:rooms.filter(r=>r.theme_id===theme.id)}));
- for(const room of rooms.filter(r=>!r.theme_id||!themeById.has(r.theme_id)))items.push({theme:{id:'legacy-'+room.id,title:room.title,prompt:room.prompt,cover_color:STUDIO_SETTINGS.defaultColor,owner:room.owner},room,related:[room],legacy:true});
+ const uniqueLegacyTheme=room=>{
+  if(room.theme_id&&themeById.has(room.theme_id))return themeById.get(room.theme_id);
+  const matches=themes.filter(t=>t.title===room.title&&t.prompt===room.prompt);
+  return matches.length===1?matches[0]:null;
+ };
+ for(const room of rooms)if(!room.theme_id||!themeById.has(room.theme_id)){
+  const match=uniqueLegacyTheme(room);
+  if(match&&(!mainRooms.has(match.id)||room.id===studioState.canvas))mainRooms.set(match.id,room);
+ }
+ const items=themes.map(theme=>({theme,room:mainRooms.get(theme.id)||null,related:rooms.filter(r=>uniqueLegacyTheme(r)?.id===theme.id)}));
+ const legacyRooms=rooms.filter(r=>!uniqueLegacyTheme(r));
+ for(const room of legacyRooms){
+  if(items.some(item=>item.legacy&&item.theme.title===room.title&&item.theme.prompt===room.prompt))continue;
+  const related=legacyRooms.filter(other=>other.title===room.title&&other.prompt===room.prompt);
+  items.push({theme:{id:'legacy-'+room.id,title:room.title,prompt:room.prompt,cover_color:STUDIO_SETTINGS.defaultColor,owner:null},room,related,legacy:true});
+ }
  $('sx-content').innerHTML=`<div class="sx-canvas-toolbar"><button type="button" id="sx-join-open">Join with a code</button><button type="button" id="sx-propose-open">Propose a theme</button><button type="button" class="sx-account" id="sx-account">Sign out</button></div><p class="sx-canvas-hint">Click a circle to explore.</p><div class="sx-circle-canvas" id="sx-circle-canvas"></div><dialog class="sx-window" id="sx-window" aria-label="Palette window"></dialog>`;
  const circle=$('sx-circle-canvas');
  for(const item of items){
@@ -1066,6 +1080,7 @@ async function sxRoom(room,token,theme,related=[room],opener){
  ]);
  if(token!==studioState.token)return;
  const canDelete=room.owner===user.id||ownerTheme?.owner===user.id;
+ const canDeleteTheme=theme?.owner===user.id||ownerTheme?.owner===user.id;
  const prompt=theme?.prompt||room.prompt||'',title=theme?.title||room.title;
  let selected=studioState.selectedMember&&members.some(m=>m.person===studioState.selectedMember&&m.color)?studioState.selectedMember:null;
  sxWindow(title,'',opener);
@@ -1091,12 +1106,17 @@ async function sxRoom(room,token,theme,related=[room],opener){
   updateDetail();
  }
  function mountPalette(focusMember=null,feedback=''){
-  content.innerHTML=`<p class="sx-palette-prompt" id="sx-room-prompt"></p><span class="sx-sort-label">HEX ↑</span><div class="sx-color-chart" id="sx-color-chart" role="group" aria-label="Colors sorted by HEX value"></div><p class="sx-palette-empty" id="sx-palette-empty" hidden>${STUDIO_COPY.emptyCanvas}</p><p class="sx-window-note" id="sx-chart-error" role="alert"></p><div id="sx-color-detail" aria-live="polite"></div><p id="sx-save-feedback" class="sx-window-note" role="status"></p><div class="sx-palette-actions"><button type="button" id="sx-add-color">+ Add color</button><button type="button" id="sx-invite">Invite</button></div><div id="sx-invite-feedback" class="sx-window-note" role="status"></div>${related.length>1||canDelete?`<details class="sx-window-secondary"><summary>Palette options</summary>${related.length>1?related.filter(r=>r.id!==room.id).map(r=>`<button type="button" class="sx-other-palette" data-room="${esc(r.id)}">${esc(r.title)} palette</button>`).join(''):''}${canDelete?'<button type="button" id="sx-delete-canvas">Delete palette</button>':''}</details>`:''}`;
+  content.innerHTML=`<p class="sx-palette-prompt" id="sx-room-prompt"></p><span class="sx-sort-label">HEX ↑</span><div class="sx-color-chart" id="sx-color-chart" role="group" aria-label="Colors sorted by HEX value"></div><p class="sx-palette-empty" id="sx-palette-empty" hidden>${STUDIO_COPY.emptyCanvas}</p><p class="sx-window-note" id="sx-chart-error" role="alert"></p><div id="sx-color-detail" aria-live="polite"></div><p id="sx-save-feedback" class="sx-window-note" role="status"></p><div class="sx-palette-actions"><button type="button" id="sx-add-color">+ Add color</button><button type="button" id="sx-invite">Invite</button></div><div id="sx-invite-feedback" class="sx-window-note" role="status"></div>${related.length>1||canDelete?`<details class="sx-window-secondary"><summary>Palette options</summary>${related.length>1?related.filter(r=>r.id!==room.id).map(r=>`<button type="button" class="sx-other-palette" data-room="${esc(r.id)}">${esc(r.title)} palette</button>`).join(''):''}${canDelete?`<button type="button" id="sx-delete-canvas">${canDeleteTheme?'Delete theme and all palettes':'Delete this palette'}</button>`:''}</details>`:''}`;
   $('sx-room-prompt').textContent=prompt;chart=$('sx-color-chart');empty=$('sx-palette-empty');detail=$('sx-color-detail');chartError=$('sx-chart-error');draw();$('sx-save-feedback').textContent=feedback;
   $('sx-add-color').onclick=()=>sxContributionForm(members.find(m=>m.person===user.id&&m.color)||null);
   $('sx-invite').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);$('sx-invite-feedback').textContent='Invite code copied.'}catch{$('sx-invite-feedback').textContent=`Share this code: ${room.code}`}};
   for(const button of $('sx-window').querySelectorAll('.sx-other-palette'))button.onclick=()=>{const other=related.find(r=>r.id===button.dataset.room);if(other){studioState.canvas=other.id;sxRoom(other,token,theme,related,opener)}};
-  if(canDelete)$('sx-delete-canvas').onclick=sxAction(async()=>{await query(db.rpc('iro_delete_canvas',{canvas_id:room.id}));studioState.canvas=null;studioState.selectedMember=null;$('sx-window').close();await sxCanvases(token)});
+  if(canDelete)$('sx-delete-canvas').onclick=sxAction(async()=>{
+   if(canDeleteTheme&&!confirm(`Delete “${title}” and all its palettes? This permanently removes all associated members’ colors and notes.`))return;
+   await query(db.rpc('iro_delete_canvas',{canvas_id:room.id}));
+   studioState.canvas=null;studioState.selectedMember=null;
+   $('sx-window').close();await sxCanvases(token);
+  });
   if(focusMember==='add')$('sx-add-color').focus();else if(focusMember)chart.querySelector(`[data-member="${CSS.escape(focusMember)}"]`)?.focus();
  }
  function sxContributionForm(existing=null){

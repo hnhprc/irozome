@@ -91,11 +91,31 @@ begin
     from public.iro_themes t
     where t.title = deleted_title
       and t.prompt = deleted_prompt
+      and t.owner = auth.uid()
     group by t.title, t.prompt
     having count(*) = 1;
   end if;
 
-  if deleted_theme_id is not null then
+  if deleted_theme_id is not null
+     and exists (
+       select 1 from public.iro_themes t
+       where t.id = deleted_theme_id
+         and t.owner = auth.uid()
+     ) then
+    delete from public.iro_canvases c
+    where c.theme_id = deleted_theme_id
+       or (
+         c.theme_id is null
+         and c.title = deleted_title
+         and c.prompt = deleted_prompt
+         and (
+           select count(*)
+           from public.iro_themes matching
+           where matching.title = deleted_title
+             and matching.prompt = deleted_prompt
+         ) = 1
+       );
+
     delete from public.iro_themes t
     where t.id = deleted_theme_id
       and t.owner = auth.uid()
