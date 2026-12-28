@@ -261,7 +261,8 @@ main>section:not([hidden]){animation:page-enter .24s ease-out both}
 
 
 /* Visual refinements */
-body{position:relative}header,main,dialog{position:relative;z-index:1}
+body{position:relative}header,main{position:relative;z-index:1}
+dialog.anchored{position:fixed;inset:auto;margin:0}
 h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:var(--font-label)}
 .friend i{border-radius:50%}
 .home-image{margin:20px 0 0;max-width:300px}.home-image img{width:100%;height:auto;display:block}.home-image p{font-size:11px;color:var(--text-profile-details)}
@@ -645,7 +646,27 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notice(s){$('status').textContent=s}
 async function query(p){const r=await p;if(r.error)throw r.error;return r.data}
 function run(fn){return async(...args)=>{const button=args[0]?.currentTarget instanceof HTMLButtonElement?args[0].currentTarget:null;if(button?.disabled)return;if(button){button.disabled=true;button.setAttribute('aria-busy','true')}try{await fn(...args)}catch(e){notice(e.message||'Something went wrong. Try again.')}finally{if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy')}}}}
-function show(s){const modal=$('modal'),body=$('modalBody');body.removeAttribute('tabindex');body.removeAttribute('aria-label');body.scrollTop=0;body.innerHTML=s;if(!modal.open)modal.showModal();updateDialogScrollbar()}
+function clickPoint(event){
+ const rect=event.currentTarget.getBoundingClientRect();
+ return event.detail===0?{x:rect.left+rect.width/2,y:rect.top+rect.height/2}:{x:event.clientX,y:event.clientY};
+}
+function positionDialog(anchor){
+ const modal=$('modal'),rect=modal.getBoundingClientRect(),gap=12;
+ let left=anchor.x+gap,top=anchor.y+gap;
+ if(left+rect.width>innerWidth-gap)left=anchor.x-rect.width-gap;
+ if(top+rect.height>innerHeight-gap)top=anchor.y-rect.height-gap;
+ modal.style.left=Math.max(gap,Math.min(left,innerWidth-rect.width-gap))+'px';
+ modal.style.top=Math.max(gap,Math.min(top,innerHeight-rect.height-gap))+'px';
+}
+function show(s,anchor){
+ const modal=$('modal'),body=$('modalBody');
+ body.removeAttribute('tabindex');body.removeAttribute('aria-label');body.scrollTop=0;body.innerHTML=s;
+ modal.classList.toggle('anchored',Boolean(anchor));
+ if(anchor)modal._anchor=anchor;else delete modal._anchor;
+ if(!modal.open)modal.showModal();
+ if(anchor)positionDialog(anchor);else{modal.style.left='';modal.style.top=''}
+ updateDialogScrollbar()
+}
 function updateDialogScrollbar(){
  const body=$('modalBody'),track=$('modalScrollbar'),thumb=$('modalScrollbarThumb');
  const trackHeight=track.clientHeight,maxScroll=body.scrollHeight-body.clientHeight;
@@ -657,7 +678,7 @@ function updateDialogScrollbar(){
 }
 $('modalBody').addEventListener('scroll',updateDialogScrollbar,{passive:true});
 $('modalBody').addEventListener('load',updateDialogScrollbar,true);
-window.addEventListener('resize',updateDialogScrollbar);
+window.addEventListener('resize',()=>{updateDialogScrollbar();if($('modal')._anchor)positionDialog($('modal')._anchor)});
 $('modalScrollbar').addEventListener('pointerdown',e=>{
  const track=$('modalScrollbar'),thumb=$('modalScrollbarThumb'),body=$('modalBody'),rect=track.getBoundingClientRect(),thumbRect=thumb.getBoundingClientRect(),maxScroll=body.scrollHeight-body.clientHeight;
  if(maxScroll<=0)return;
@@ -741,11 +762,12 @@ function edit(e={}){
  $('musicClear').onclick=()=>{musicInput.value=''};
  wireForm(async()=>{const row={owner:user.id,title:$('title').value.trim(),date:$('date').value,color:$('color').value,body:$('body').value,location:formatLocation($('loc').value),music:$('music').value.trim(),photo:removeExistingPhoto?null:e.photo||null};if(!row.title)throw Error('Enter a title.');if($('upload').files[0])row.photo=await photo($('upload').files[0]);if(e.id)await query(db.from('iro_entries').update(row).eq('id',e.id));else await query(db.from('iro_entries').insert(row));period=row.date.slice(0,7);$('modal').close();await visit(current)});
 }
-async function openEntry(e){
+async function openEntry(e,event){
  const privateView=own(),friendView=!privateView&&e.friendMedia,location=formatLocation(e.location),body=String(e.body||''),music=displayMusic(e.music);
+ const anchor=event?clickPoint(event):$('modal')._anchor;
  const musicMarkup=music?`<a class="music-track-link" aria-label="Search YouTube Music for ${esc(music)}" href="https://music.youtube.com/search?q=${encodeURIComponent(music)}" target="_blank" rel="noopener noreferrer">${esc(music)}</a>`:'';
  const details=[...(privateView&&location?[['Location',esc(location)]]:[]),...(musicMarkup&&(privateView||friendView)?[['Music',musicMarkup]]:[])].map(([label,value])=>`<div class="entry-detail"><dt>${label}</dt><dd>${value}</dd></div>`).join('');
- show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}`:'')+((privateView||friendView)&&details?`<dl class="entry-details">${details}</dl>`:'')+((privateView||friendView)&&e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':'')+(privateView?`<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>');
+ show(`<h2 class="entry-title">${esc(e.title)}</h2><time class="entry-date" datetime="${esc(e.date)}">${esc(e.date)}</time><div class="swatch" style="background:${esc(e.color)}"></div>`+(privateView?`${body.trim()?`<div class="entry-text">${esc(body)}</div>`:''}`:'')+((privateView||friendView)&&details?`<dl class="entry-details">${details}</dl>`:'')+((privateView||friendView)&&e.photo?'<img class="photo" src="'+esc(e.photo)+'" alt="Memory photo">':'')+(privateView?`<div class="entry-actions"><button id="editMemory" class="link">Edit memory</button><button id="deleteMemory" class="link danger">Delete memory</button></div><div class="entry-bookmark"><button id="bookmark" class="link">${e.starred?'★ Unbookmark':'☆ Bookmark privately'}</button></div>`:'')+'<p id="reactions" class="entry-stars">Loading stars…</p><button class="link" id="react" type="button" disabled aria-busy="true">☆ Leave a star</button>',anchor);
  $('modalBody').setAttribute('tabindex','0');$('modalBody').setAttribute('aria-label','Memory details');updateDialogScrollbar();
  if(privateView){$('editMemory').onclick=()=>edit(e);$('bookmark').onclick=run(async()=>{await query(db.from('iro_entries').update({starred:!e.starred}).eq('id',e.id));e.starred=!e.starred;await openEntry(e)});$('deleteMemory').onclick=()=>confirmDeleteEntry(e)}
  let stars;
@@ -786,7 +808,7 @@ async function visit(id){
   });
  }
  entries=rows;$('profile').hidden=false;$('about').hidden=true;$('landing').hidden=true;$('worlds').hidden=false;$('name').textContent=formatName(p.name);$('location').textContent=formatLocation(p.location);$('profileBio').textContent=p.bio;$('homeImage').src=p.home_photo||'';$('homeImage').hidden=!p.home_photo;$('editProfile').hidden=$('chooseCover').hidden=!own();$('friendAction').hidden=!user||user.id===id;$('friendAction').textContent='Add friend';document.querySelector('.toggle').hidden=!(user&&user.id===id);$('iroiroTab').hidden=!(user&&user.id===id);$('iroiroTab').removeAttribute('aria-current');$('period').value=period;$('board').innerHTML='';
- for(const e of rows.filter(e=>e.date.startsWith(period))){const b=document.createElement('button');b.className='memory';b.style.setProperty('--c',e.color);b.innerHTML='<i class="paint"></i><small>'+esc(e.date.slice(8))+'</small>';b.onclick=run(()=>openEntry(e));$('board').append(b)}
+ for(const e of rows.filter(e=>e.date.startsWith(period))){const b=document.createElement('button');b.className='memory';b.style.setProperty('--c',e.color);b.innerHTML='<i class="paint"></i><small>'+esc(e.date.slice(8))+'</small>';b.onclick=run(event=>openEntry(e,event));$('board').append(b)}
  if(own()){const b=document.createElement('button');b.className='add';b.textContent='+';b.setAttribute('aria-label','Add memory');b.onclick=()=>edit();$('board').append(b)}
  $('palette').innerHTML=rows.filter(e=>e.date.startsWith(period)).map(e=>'<i style="background:'+esc(e.color)+'"></i>').join('');$('owner').classList.toggle('active',!preview);$('visitor').classList.toggle('active',preview);document.querySelector('.toggle').classList.toggle('is-preview',preview)
 }
