@@ -2,7 +2,7 @@
   <title>irozome 3, star and C logo</title>
   <desc>A rounded monoline 3, overlapping star, and open C. Transparent background.</desc>
   <!-- EDIT HERE: stroke = logo color; stroke-width = thickness for ALL shapes. -->
-  <g stroke="#f000e8" stroke-width="52" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#ff66e6" stroke-width="52" stroke-linecap="round" stroke-linejoin="round">
     <!-- Numeral 3, including the curved stroke crossing the star. -->
     <path id="three" d="M623 234 C655 122 774 88 864 130 C950 170 973 259 902 319 C866 350 821 365 784 375 C869 367 940 421 947 491 C951 545 899 584 832 606 C735 638 630 603 550 510"/>
     <!-- Star: its lower points remain above the C baseline. -->
