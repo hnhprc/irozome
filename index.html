@@ -390,10 +390,6 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio .sx-card .sx-photo{width:100%;height:100%;min-height:0;object-fit:cover;margin:0}
 #studio .sx-card-back .sx-title:last-child{margin-top:auto}
 #studio .sx-star{position:absolute;right:15px;top:35px;background:var(--postcard-star);width:70px;height:70px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);transform:rotate(13deg)}
-#studio .sx-list{display:flex;flex-direction:column;gap:12px;margin:20px 0}
-#studio .sx-proposal-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}
-#studio .sx-proposal-actions .sx-btn,#studio .sx-proposal-actions .link{margin:0}
-#studio .sx-proposal-actions .link{padding:9px 4px}
 #studio .sx-mail-row{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--studio-rule);padding:14px 0}
 #studio .sx-error{color:var(--text-studio-error);white-space:pre-wrap}
 #studio input[type=color]{height:44px;padding:3px;max-width:140px}
@@ -406,16 +402,12 @@ nav .link{font-family:"Andale Mono",monospace}
 #studio[data-page="zine"] .sx-panel>p,#studio[data-page="zine"] #sx-matches{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--text-studio-copy)}
 #studio[data-page="canvas"] h1,#studio[data-page="canvas"] .sx-panel h2,#studio[data-page="canvas"] .form-label,#studio[data-page="canvas"] .sx-notice{font-family:"Helvetica Neue",Arial,sans-serif}
 #studio[data-page="canvas"] #sx-room>h2{color:var(--pink)}
-#studio .sx-canvas-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.9fr);gap:32px;align-items:start;margin:20px 0}
-#studio .sx-canvas-side{min-width:0}
 #studio #sx-rooms{appearance:none;height:56px;max-width:100%;width:min(240px,100%)!important;padding:8px 38px 8px 14px;font-size:14px;background-color:#ffffff66;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
 #studio[data-page="zine"] #sx-date,#studio[data-page="zine"] #sx-sort{box-sizing:border-box;width:min(168px,100%);min-width:0;height:38px;min-height:38px;max-height:38px;flex:0 1 168px}
 #studio[data-page="zine"] #sx-sort{appearance:none;-webkit-appearance:none;padding:10px 38px 10px 18px;font-size:14px;line-height:normal;background-color:#ffffff66;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
 #studio[data-page="zine"] #sx-sort,#studio[data-page="zine"] #sx-sort option{font-family:inherit;color:var(--text-studio-page-heading)}
 #studio #sx-join-code{width:180px!important;padding:7px;font-size:10px}
-#studio .sx-theme-panel{border-top:1px solid var(--studio-rule);padding-top:18px}
-#studio .sx-theme-panel+.sx-theme-panel{margin-top:24px}
-@media(max-width:800px){#studio .sx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#studio .sx-columns{grid-template-columns:1fr}#studio .sx-canvas-layout{grid-template-columns:1fr}}
+@media(max-width:800px){#studio .sx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#studio .sx-columns{grid-template-columns:1fr}}
 @media(max-width:450px){#studio .sx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#studio .sx-card h2{font-size:34px}#studio .sx-card{padding:18px}#studio .sx-back-layout{gap:12px}}
 @media(prefers-reduced-motion:reduce){#studio .sx-paint{transform:none!important;transition:none}#studio .sx-card-flipper{transition:none}}
 
@@ -622,7 +614,7 @@ dialog.sx-zine-preview .sx-cover-actions button:first-child{color:var(--text-stu
 <div class="landing-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span></div>
 <img id="landingMascot" src="irozome%20new.png" alt="Irozome mascot">
 <button class="brand" id="brand" aria-label="irozo.me home" style="color:var(--text-brand);font-family:var(--font-body)">
-<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><img class="graphic-logo" src="irozome-logo.svg" alt="" aria-hidden="true"></button>
+<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><img class="graphic-logo" src="irozome-logo-1080x1080.png" alt="" aria-hidden="true"></button>
 <nav>
 <button class="link" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">people</button>
@@ -849,7 +841,7 @@ function renderAbout(){
  const introTagline=intro[1].replace(/\.$/,'');
  const cards=sections.map(([heading,content,kind])=>{
   let description;
-  if(!Array.isArray(content))description=(kind==='mark'?'<img class="about-mark" src="irozome-logo.svg" alt="Irozome logo">':'')+'<p>'+esc(content)+'</p>';
+  if(!Array.isArray(content))description=(kind==='mark'?'<img class="about-mark" src="irozome-logo-1080x1080.png" alt="Irozome logo">':'')+'<p>'+esc(content)+'</p>';
   else{
    const tag=kind==='steps'?'ol':'ul';
    const listClass=kind==='steps'?'about-steps':kind==='stars'?'about-stars':'about-features';
@@ -871,7 +863,7 @@ function wireAbout(){
   card.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'&&!pinned)card.open=false});
  }
 }
-// Render the adjacent mark at low resolution for its original chunky, fuzzy edge.
+// Render the adjacent mark with enough detail to preserve its woven pattern.
 (()=>{
  const artwork=new Image();
  artwork.onload=()=>{
@@ -898,7 +890,7 @@ function wireAbout(){
    }
   });
  };
- artwork.src='irozome-logo.svg';
+ artwork.src='irozome-logo-1080x1080.png';
 })();
 
 // FONT PREVIEW: change these options to include your installed or CSS-loaded fonts.
@@ -1145,7 +1137,7 @@ async function sxPreviewMonthlyZine(token){
   croppedPhoto=canvas.toDataURL('image/jpeg',.9);
  }
  if(token!==studioState.token)return;
- show(`<div class="sx-cover-dialog"><h2>Preview monthly zine</h2><label class="form-label"><input id="sx-cover-note-toggle" type="checkbox" ${record.note?'checked':''}> Include monthly note</label><p class="sx-cover-state">${entries.length?'':'No memories this month; the cover will have no color dots. '}${croppedPhoto?'':'No image selected; this cover will use the monthly color and memory dots only.'}</p><img id="sx-cover-preview" class="sx-cover-preview" alt="Preview of the finished monthly iroiro zine cover"><p id="sx-cover-error" class="sx-cover-state" role="alert"></p><div class="sx-cover-actions"><button type="button" id="sx-cover-png">Download PNG</button><button type="button" id="sx-cover-svg">Download SVG</button></div></div>`);
+ show(`<div><h2>Preview monthly zine</h2><label class="form-label"><input id="sx-cover-note-toggle" type="checkbox" ${record.note?'checked':''}> Include monthly note</label><p class="sx-cover-state">${entries.length?'':'No memories this month; the cover will have no color dots. '}${croppedPhoto?'':'No image selected; this cover will use the monthly color and memory dots only.'}</p><img id="sx-cover-preview" class="sx-cover-preview" alt="Preview of the finished monthly iroiro zine cover"><p id="sx-cover-error" class="sx-cover-state" role="alert"></p><div class="sx-cover-actions"><button type="button" id="sx-cover-png">Download PNG</button><button type="button" id="sx-cover-svg">Download SVG</button></div></div>`);
  const modal=$('modal');modal.classList.add('sx-zine-preview');
  let previewUrl=null,currentSvg='';
  const cleanup=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);modal.classList.remove('sx-zine-preview')};
