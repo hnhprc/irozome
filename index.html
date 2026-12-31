@@ -303,7 +303,7 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}nav{flex-wrap:wrap}}
 
 /* Header logo sizes and gentle floating motion */
-.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;margin-left:var(--logo-gap);animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:auto;filter:none}
+.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;margin-left:var(--logo-gap);animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:pixelated;filter:none}
 .brand > #logoCanvas{width:var(--motion-logo-size)!important;height:var(--motion-logo-size)!important;image-rendering:pixelated}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--logo-float-distance))}}
 @media(prefers-reduced-motion:reduce){.brand > .graphic-logo{animation:none}}
