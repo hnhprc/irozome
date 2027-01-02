@@ -133,14 +133,15 @@ const ABOUT=[['IROZOME',': a personal color archive.'],['Color & Culture','色 (
  --star-color: #ff66e6;
  --logo-gap: -10px; /* Space between wordmark and symbol */
  --graphic-logo-width: 17px; /* Symbol size */
- --graphic-logo-pixels: 64; /* Lower = chunkier pixels; higher = smoother */
+ --graphic-logo-pixels: 16; /* Lower = chunkier pixels; higher = smoother */
+ --graphic-logo-color: #ff42e0;
  --graphic-logo-thickness: 0.2; /* Extra stroke width in low-resolution pixels */
  --motion-logo-size: 170px; /* Animated wordmark size */
  --logo-float-distance: -15px; /* Floating height */
  --logo-float-duration: 4.5s; /* Floating speed */
  --stardust-count: 50; /* Number of falling particles */
- --motion-logo-pixels: 96; /* Lower = chunkier pixels; higher = smoother */
- --logo-color: #ff42e0; /* Animated logo HEX */
+ --motion-logo-pixels: 300; /* Lower = chunkier pixels; higher = smoother */
+ --logo-color: #ff0019; /* Animated logo HEX */
  --stardust-color: #ff66e6;
  --cursor-pixel-size: 6; /* pixels, number only */
  --cursor-pixel-spacing: 9; /* pixels, number only */
@@ -303,10 +304,10 @@ h1,h2{font-family:var(--font-title)!important}.small,.location,nav{font-family:v
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}nav{flex-wrap:wrap}}
 
 /* Header logo sizes and gentle floating motion */
-.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;margin-left:var(--logo-gap);animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:auto;filter:none}
-.brand > #logoCanvas{width:var(--motion-logo-size)!important;height:var(--motion-logo-size)!important;image-rendering:pixelated;animation:logoFloat var(--logo-float-duration) ease-in-out infinite}
+.brand > .graphic-logo{width:var(--graphic-logo-width);height:auto;margin-left:var(--logo-gap);animation:logoFloat var(--logo-float-duration) ease-in-out infinite;image-rendering:pixelated;filter:none}
+.brand > #logoCanvas{width:var(--motion-logo-size)!important;height:var(--motion-logo-size)!important;image-rendering:pixelated}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--logo-float-distance))}}
-@media(prefers-reduced-motion:reduce){.brand > .graphic-logo,.brand > #logoCanvas{animation:none}}
+@media(prefers-reduced-motion:reduce){.brand > .graphic-logo{animation:none}}
 
 #name{color:var(--text-name)}body{color:var(--text-body)}#status{color:var(--text-status)}#requests{color:var(--text-requests)}#location{color:var(--text-profile-details)}.field{max-width:100%}#homeImage{max-width:100%}
 
@@ -614,7 +615,7 @@ dialog.sx-zine-preview .sx-cover-actions button:first-child{color:var(--text-stu
 <div class="landing-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span></div>
 <img id="landingMascot" src="irozome%20new.png" alt="Irozome mascot">
 <button class="brand" id="brand" aria-label="irozo.me home" style="color:var(--text-brand);font-family:var(--font-body)">
-<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><img class="graphic-logo" src="irozome-logo-1080x1080.png" alt="" aria-hidden="true"></button>
+<canvas id="logoCanvas" width="540" height="540" aria-hidden="true" style="width:120px;height:120px;image-rendering:pixelated"></canvas><span id="logoFallback">irozo.me</span><canvas class="graphic-logo" aria-hidden="true"></canvas></button>
 <nav>
 <button class="link" id="home" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">colors</button>
 <button class="link" id="worldNav" style="color:var(--text-navigation);font-family:'Andale Mono',monospace">people</button>
@@ -874,6 +875,10 @@ function wireAbout(){
    canvas.height=Math.round(resolution*artwork.naturalHeight/artwork.naturalWidth);
    const context=canvas.getContext('2d',{willReadFrequently:true});
    context.drawImage(artwork,0,0,canvas.width,canvas.height);
+   context.globalCompositeOperation='source-in';
+   context.fillStyle=settings.getPropertyValue('--graphic-logo-color').trim()||'#ff42e0';
+   context.fillRect(0,0,canvas.width,canvas.height);
+   context.globalCompositeOperation='source-over';
    const stroke=Math.max(0,Math.min(3,Math.round(parseFloat(settings.getPropertyValue('--graphic-logo-thickness'))||0)));
    if(stroke){
     const frame=context.getImageData(0,0,canvas.width,canvas.height),source=new Uint8ClampedArray(frame.data);
